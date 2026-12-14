@@ -1,5 +1,5 @@
-// Flight Maps relay on Vercel: live traffic (adsb.fi, then OpenSky if OS_ID/OS_SECRET are set)
-// and on-demand live weather (NOAA aviationweather.gov). Only answers the Flight Maps site.
+// mBrief relay on Vercel: live traffic (adsb.fi, then OpenSky if OS_ID/OS_SECRET are set)
+// and on-demand live weather (NOAA aviationweather.gov). Only answers the mBrief site.
 const ORIGIN = 'https://captainmalek.github.io';
 const UA = { 'User-Agent': 'FlightMaps personal non-commercial app (github.com/captainmalek)' };
 let TOK = null, EXP = 0;

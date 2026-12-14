@@ -1,5 +1,5 @@
 #!/bin/bash
-# One-time setup of your own copy of the Flight Maps app.
+# One-time setup of your own copy of the mBrief app.
 # Usage: bash setup_app.sh <your-github-username>
 # Then create an EMPTY public repo named <your-github-username>.github.io and push this folder to it.
 set -e

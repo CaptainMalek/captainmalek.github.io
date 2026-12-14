@@ -1,4 +1,4 @@
-# Flight Maps tools
+# mBrief tools
 
 Used by Claude after each flight briefing. Nothing here is secret; flight data is only ever committed encrypted.
 

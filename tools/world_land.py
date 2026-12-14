@@ -1,4 +1,4 @@
-"""Build an SVG path (map units of the Flight Maps projection) for all countries from world-atlas countries-110m TopoJSON."""
+"""Build an SVG path (map units of the mBrief projection) for all countries from world-atlas countries-110m TopoJSON."""
 import json,math,sys,os
 t=json.load(open(sys.argv[1] if len(sys.argv)>1 else 'countries-110m.json'))
 sx,sy=t['transform']['scale'];tx,ty=t['transform']['translate']

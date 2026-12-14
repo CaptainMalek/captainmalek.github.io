@@ -1,4 +1,4 @@
-// ---- Live weather (Flight Maps app): wx/latest.json is rebuilt every 15 min by the site's GitHub workflow ----
+// ---- Live weather (mBrief app): wx/latest.json is rebuilt every 15 min by the site's GitHub workflow ----
 var LW=null,LWC='flightmaps-v5';
 function lwIss(s){const m=String(s||'').match(/\b(\d{6})Z?\b/);return m?m[1]:''}
 function lwHl(s){return esc(s).replace(/\b(VRB|\d{3})(\d{2,3})G(\d{2,3})KT\b/g,(w,d,v,g)=>+g>=25?'<mark>'+w+'</mark>':w)

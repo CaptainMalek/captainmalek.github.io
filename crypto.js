@@ -1,4 +1,4 @@
-// Flight Maps device encryption. Each device makes its own key pair; the private key never leaves this device
+// mBrief device encryption. Each device makes its own key pair; the private key never leaves this device
 // (stored non-extractable in IndexedDB). Flights are AES-GCM encrypted; the AES key is wrapped for each device's public key.
 var FM=window.FM||{};
 FM.b64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4)),c=>c.charCodeAt(0));

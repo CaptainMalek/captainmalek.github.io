@@ -1,4 +1,4 @@
-"""Flight Maps (encrypted home-screen app) builder.
+"""mBrief (encrypted home-screen app) builder.
   python3 build_app.py add <offline_map.html> <fid> <title> <YYYY-MM-DD> <route> <times>
   python3 build_app.py device <FMKEY1.id.n code from the app>
 Plaintext is kept only in /home/claude/flightmaps_plain (never in the repo). Every run re-encrypts
@@ -39,9 +39,9 @@ def page(src,date=''):
     h=open(src,encoding='utf-8').read()
     h=h.replace("Check: Settings \\u203a Privacy &amp; Security \\u203a Location Services is on, and the app you opened this in (e.g. Documents) is set to <i>While Using</i>. If the app is not in that list, it cannot give this page a position \\u2014 press <b>CLK</b> instead.",
      "Check: Settings \\u203a Privacy &amp; Security \\u203a Location Services is on, and <i>Safari Websites</i> is set to <i>While Using</i> (and Precise Location on). If you tapped Don\\u2019t Allow earlier: Settings \\u203a Apps \\u203a Safari \\u203a Location \\u203a Allow, then reopen the app. Or press <b>CLK</b> to use the clock.")
-    h=h.replace("Open the file in Safari or Chrome.","Open it from the Flight Maps app on the Home Screen.")
-    h=h.replace('Time slider and GPS need an app that runs JavaScript, e.g. Documents by Readdle.','Open from the Flight Maps app for the time slider and GPS.')
-    head='<script src="crypto.js"></script><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Flight Maps"><link rel="apple-touch-icon" href="icon-180.png">'
+    h=h.replace("Open the file in Safari or Chrome.","Open it from the mBrief app on the Home Screen.")
+    h=h.replace('Time slider and GPS need an app that runs JavaScript, e.g. Documents by Readdle.','Open from the mBrief app for the time slider and GPS.')
+    head='<script src="crypto.js"></script><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="mBrief"><link rel="apple-touch-icon" href="icon-180.png">'
     h=h.replace('<meta charset="utf-8">','<meta charset="utf-8">'+head,1)
     h=h.replace('viewport" content="width=device-width,initial-scale=1"','viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"',1)
     back='<a href="index.html" style="display:inline-block;margin:max(6px,env(safe-area-inset-top)) 0 2px;font:600 16px -apple-system,system-ui,sans-serif;color:#0a6cd6;text-decoration:none">‹ Flights</a>'
