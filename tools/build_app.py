@@ -75,11 +75,11 @@ def brief_page(src,chart=None):
     css='''<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><style>
 @media screen{body{font-size:14px!important;max-width:1000px;margin:0 auto!important;padding:0 max(14px,env(safe-area-inset-left)) 30px!important;background:#fff}
 table{display:block;overflow-x:auto;max-width:100%}div[style*="page-break"]{height:0}
-.fmbar{position:sticky;top:0;z-index:9;display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:#f3f4ef;border-bottom:1px solid #dde0d8;margin:0 -14px 10px;padding:max(8px,env(safe-area-inset-top)) 14px 8px;font:600 16px -apple-system,system-ui,sans-serif}
-.fmbar a{color:#0a6cd6;text-decoration:none}.fmbar button{margin-left:auto;font:600 15px -apple-system,system-ui,sans-serif;padding:8px 12px;border-radius:8px;border:1px solid #dde0d8;background:#fff;color:#0a6cd6}}
+.fmbar{position:sticky;top:0;z-index:9;display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:#0f1b3d;border-bottom:1px solid #24365f;color:#e8ecf5;margin:0 -14px 10px;padding:max(8px,env(safe-area-inset-top)) 14px 8px;font:600 16px -apple-system,system-ui,sans-serif}
+.fmbar a{color:#e2b74a;text-decoration:none}.fmbar button{margin-left:auto;font:600 15px -apple-system,system-ui,sans-serif;padding:8px 12px;border-radius:8px;border:1px solid #e2b74a;background:#e2b74a;color:#0b1430}}
 @media print{.fmbar{display:none}}</style>'''
     h=h.replace('<head>','<head>'+css,1) if '<head>' in h else css+h
-    bar='<div class="fmbar"><a href="index.html">\u2039 Flights</a><a id="tomap" href="index.html">Map</a><button id="pdfb">Share / save PDF</button></div>'
+    bar='<div class="fmbar"><a href="index.html">\u2039 Flights</a><a id="tomap" href="index.html">Back to flight</a><button id="pdfb">Share / save PDF</button></div>'
     h=re.sub(r'(<body[^>]*>)',lambda m:m.group(1)+bar,h,count=1)
     js='''<script src="crypto.js"></script><script>(function(){var d=document.documentElement.dataset;if(d.map)document.getElementById('tomap').href='flight.html?f='+d.map;
 var b=document.getElementById('pdfb');if(!d.pdf){b.hidden=true;return}

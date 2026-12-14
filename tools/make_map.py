@@ -19,4 +19,6 @@ js=lambda o:json.dumps(o,ensure_ascii=False,separators=(',',':')).replace('</','
 for k,v in {'{{TITLE}}':html.escape(spec['title']),'{{H1}}':html.escape(spec['h1']),'{{SUB}}':html.escape(spec.get('sub','')),'{{VERDICTS}}':verd,'{{STATIC}}':'',
             '{{DATA}}':js(D),'{{NOTAMS}}':js(spec.get('notams',[])),'{{AREAS}}':js(spec.get('areas',[])),'{{CFG}}':js(cfg),'{{FIRS}}':js(spec.get('firs',[])),'{{FOOTER}}':html.escape(spec.get('footer','Built from the OFP package. Distances are great-circle estimates (±5 NM) for situational awareness, not for navigation. Coastlines: Natural Earth.'))}.items():
     assert k in t,k;t=t.replace(k,v)
+sh=os.path.join(os.path.dirname(os.path.abspath(__file__)),'shell.html')
+if os.path.exists(sh):t=t.replace('</body>',open(sh,encoding='utf-8').read()+'</body>',1)  # mBrief top bar, tabs, Dashboard / Times & fuel / NavLog
 open(sys.argv[2],'w',encoding='utf-8').write(t);print('wrote',sys.argv[2],len(t))

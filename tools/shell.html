@@ -1,0 +1,163 @@
+<!-- mBrief shell: top bar, bottom tabs, Dashboard / Times & fuel / NavLog screens. Inserted into each flight page by make_map.py. -->
+<style id="mbcss">
+:root{--bg:light-dark(#f3f4ef,#0b1430);--card:light-dark(#ffffff,#0f1b3d);--card2:light-dark(#f7f7f2,#16244d);--line:light-dark(#d8dccf,#24365f);--sea:light-dark(#d9e9f2,#0a1635);--land:light-dark(#fbf8ee,#16244d);--coast:light-dark(#9fb3a8,#34497a);--ink:light-dark(#16202a,#e8ecf5);--mute:light-dark(#5d6a76,#97a3c2);--gold:light-dark(#9a7418,#e2b74a);--goldbg:light-dark(#fbf3dc,#2a2a3a)}
+html,body{background:var(--bg);color:var(--ink)}
+body{font-family:Inter,-apple-system,system-ui,"Segoe UI",sans-serif;padding-bottom:calc(74px + env(safe-area-inset-bottom))!important;margin:0}
+body>header{display:none!important}
+#jsst{display:none!important}
+.mono,.mbv td.n{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+#mbTop{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:max(8px,env(safe-area-inset-top)) max(3vw,14px) 8px;background:var(--card);border-bottom:1px solid var(--line)}
+#mbTop .br{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink)}
+#mbTop .br img{width:34px;height:34px;border-radius:8px}
+#mbTop .wm{font:600 20px/1 Inter,-apple-system,system-ui,sans-serif;letter-spacing:-.01em}#mbTop .wm b{color:var(--gold)}
+#mbTop .by{font-size:9px;letter-spacing:.14em;color:var(--mute);text-transform:uppercase;margin-top:2px}
+#mbTop .fs{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}
+#mbTop .fs .fn{font:700 20px Inter,-apple-system,system-ui,sans-serif;color:var(--gold)}
+#mbTop .chip{border:1px solid var(--line);border-radius:6px;padding:2px 7px;font-size:12px;color:var(--mute)}
+#mbTop .ck{margin-left:auto;font:600 14px "JetBrains Mono",ui-monospace,Menlo,monospace;color:var(--ink);white-space:nowrap}
+#mbTop button{background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:8px;height:36px;min-width:36px;font-size:16px;cursor:pointer}
+#mbTabs{position:fixed;left:0;right:0;bottom:0;z-index:60;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);padding:6px max(2vw,8px) calc(6px + env(safe-area-inset-bottom))}
+#mbTabs button{background:none;border:0;color:var(--mute);font:500 12px Inter,-apple-system,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0;cursor:pointer}
+#mbTabs button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#mbTabs button[aria-selected=true]{color:var(--gold)}
+.mbv{display:none;padding:14px max(3vw,14px) 20px;max-width:1300px;margin:0 auto}
+body[data-view=dash] #vDash,body[data-view=fuel] #vFuel,body[data-view=nav] #vNav{display:block}
+body[data-view]:not([data-view=map])>:not(.keep):not(script):not(style){display:none!important}
+.mbg{display:grid;gap:12px}.g2{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:860px){.g2,.g3{grid-template-columns:1fr}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cd{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.cd h3{margin:0 0 10px;font:600 11px Inter,-apple-system,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.big{font:700 34px/1.05 Inter,-apple-system,system-ui,sans-serif;color:var(--gold)}
+.lg{font-size:20px;font-weight:600}
+.mu{color:var(--mute);font-size:13px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:9px 14px;font:600 14px Inter,-apple-system,system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.btn.gd{background:var(--gold);color:#0b1430;border-color:var(--gold)}
+.vd{border-left:4px solid var(--c);padding:10px 12px}.vd b{display:block;font-size:11px;letter-spacing:.12em;color:var(--mute);text-transform:uppercase}.vd i{font-style:normal;display:block;font-weight:700;color:var(--c);margin:3px 0 4px;font-size:16px}.vd span{font-size:13px;line-height:1.35}
+.rk{display:inline-block;flex:none;line-height:1.5;border-radius:5px;padding:1px 7px;font:700 11px Inter,-apple-system,system-ui,sans-serif;letter-spacing:.04em}
+.rk.LOW{background:color-mix(in srgb,var(--ok) 22%,transparent);color:var(--ok)}.rk.MOD{background:color-mix(in srgb,var(--warn) 22%,transparent);color:var(--warn)}.rk.HIGH{background:color-mix(in srgb,var(--bad) 22%,transparent);color:var(--bad)}
+.ar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 12px;margin-top:10px;font-size:13px}.ar div{display:flex;justify-content:space-between;align-items:center;gap:6px;border-bottom:1px solid var(--line);padding:4px 0}
+@media(max-width:600px){.ar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.it{display:grid;grid-template-columns:52px 1fr;gap:4px 10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.it:first-of-type{border-top:0}.it p{margin:2px 0 0;color:var(--mute);font-size:13px}
+table.mt{width:100%;border-collapse:collapse;font-size:14px}
+table.mt th{font:600 10.5px Inter,-apple-system,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;background:var(--card)}
+table.mt td{padding:8px 8px;border-bottom:1px solid var(--line);white-space:nowrap;font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:13.5px}
+table.mt td.w{font-family:Inter,-apple-system,system-ui,sans-serif;font-weight:600}
+table.mt tr.fir td{font:600 11px Inter,-apple-system,system-ui,sans-serif;letter-spacing:.12em;color:var(--gold);text-transform:uppercase;background:var(--card2);padding:5px 8px}
+table.mt tr.dp td{color:var(--gold);background:var(--goldbg)}
+table.mt tr.nx td{background:color-mix(in srgb,var(--gold) 16%,transparent)}
+table.mt tr.past td{opacity:.55}
+table.mt tr.tc td{color:var(--mute)}
+.tw{overflow:auto;max-height:calc(100vh - 290px);border:1px solid var(--line);border-radius:12px;background:var(--card)}
+input.en{width:64px;background:var(--card2);color:var(--ink);border:1px dashed var(--line);border-radius:6px;padding:5px 6px;font:13.5px "JetBrains Mono",ui-monospace,Menlo,monospace;text-align:center}
+input.en:focus{outline:2px solid var(--gold);border-style:solid}
+.pos{color:var(--ok)}.neg{color:var(--bad)}
+.kv{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}.kv:last-child{border:0}.kv span:last-child{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+</style>
+<div id="mbTop" class="keep">
+ <a class="br" href="index.html"><img src="icon-192.png" alt=""><div><div class="wm"><b>m</b>Brief</div><div class="by">by Captain Malek</div></div></a>
+ <div class="fs" id="mbFs"></div>
+ <span class="ck" id="mbCk"></span>
+ <button id="mbTh" title="Day / night">☾</button>
+</div>
+<section class="mbv keep" id="vDash"></section>
+<section class="mbv keep" id="vFuel"></section>
+<section class="mbv keep" id="vNav"></section>
+<nav id="mbTabs" class="keep">
+ <button data-v="dash"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</button>
+ <button data-v="brief"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg>Briefing</button>
+ <button data-v="map"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Map</button>
+ <button data-v="fuel"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 13V9M12 2v3"/></svg>Times &amp; fuel</button>
+ <button data-v="nav"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="7" cy="6" r=".6"/></svg>NavLog</button>
+</nav>
+<script>
+(()=>{document.body.prepend(document.getElementById('mbTop'));const C=window.CFG||{},DSH=C.dash||{},F=DSH.flt||{},O=C.ofp||{},NAV=C.nav||[],$=s=>document.querySelector(s),E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const KEY='mb_'+(F.no||'')+'_'+(F.date||'');let ST={};try{ST=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}};
+// theme: night by default, shared with the Flights page
+const R=document.documentElement;let th='dark';try{th=localStorage.getItem('fm_theme')||'dark'}catch(e){}R.dataset.theme=th;
+const thb=$('#mbTh');const thSet=()=>{thb.textContent=R.dataset.theme==='dark'?'☀︎':'☾'};thSet();
+thb.onclick=()=>{R.dataset.theme=R.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('fm_theme',R.dataset.theme)}catch(e){}thSet()};
+// times
+const hm=s=>s&&/^\d{4}$/.test(s)?(+s.slice(0,2))*60+(+s.slice(2)):null;
+const d=(F.date||'').split('-').map(Number),day=d.length===3?Date.UTC(d[0],d[1]-1,d[2]):null;
+const at=(base,min)=>base==null||min==null?null:base+min*6e4;
+const tPlanTO=at(day,hm(F.to_z));
+const fz=ms=>{if(ms==null)return '—';const x=new Date(ms);return String(x.getUTCHours()).padStart(2,'0')+String(x.getUTCMinutes()).padStart(2,'0')};
+const fh=m=>m==null||isNaN(m)?'—':(m<0?'−':'')+Math.floor(Math.abs(m)/60)+':'+String(Math.round(Math.abs(m)%60)).padStart(2,'0');
+const toAct=()=>{const a=hm(ST.to);if(a==null||tPlanTO==null)return null;let t=day+a*6e4;if(t<tPlanTO-12*36e5)t+=864e5;return t};
+const tTO=()=>toAct()||tPlanTO;
+const ldgPlan=()=>{const l=NAV.length?NAV[NAV.length-1].t:(O.fuel&&O.fuel.trip?O.fuel.trip[1]:null);return at(tTO(),l)};
+// flight strip
+const lvls=[...new Set(NAV.map(r=>r.fl).filter(x=>/^\d+$/.test(x)))];
+$('#mbFs').innerHTML=`<span class="fn">${E(F.no)}</span><span class="chip">${E(F.ac||'A380')}</span><span class="mono">${E(F.from)} ${E(F.to_z||'')}Z → ${E(F.to)} ${E(F.ldg_z||'')}Z</span>${O.ofp?`<span class="chip">OFP ${E(O.ofp)}</span>`:''}`;
+const tick=()=>{const n=Date.now(),t=tTO(),l=ldgPlan();let s=fz(n)+'Z';if(t&&n>=t&&l&&n<=l)s+=' · EET '+fh((n-t)/6e4);else if(t&&n<t)s+=' · T/O in '+fh((t-n)/6e4);else if(l&&n>l)s+=' · landed';$('#mbCk').textContent=s};tick();setInterval(tick,30000);
+// ---------- Dashboard ----------
+const VC={NO:'var(--ok)',POSSIBLE:'var(--warn)',YES:'var(--bad)'};
+function dash(){const vs=[...document.querySelectorAll('.verd .vc')].map(v=>{const b=v.querySelector('b').textContent.split('·');return{l:b[0].trim(),v:(b[1]||'').trim(),t:v.textContent.replace(v.querySelector('b').textContent,'').trim()}});
+ const n=Date.now(),t=tTO(),l=ldgPlan();let st='';if(t&&n<t)st='Takeoff in '+fh((t-n)/6e4);else if(t&&l&&n<=l)st='Airborne · lands in '+fh((l-n)/6e4);else if(l)st='Flown · '+new Date(day).toUTCString().slice(5,16);
+ const ch=(C.dard&&C.dard.charts)||[];const fu=O.fuel||{},wt=DSH.wt||{};
+ $('#vDash').innerHTML=`<div class="mbg g2">
+ <div class="cd"><h3>This flight</h3><div class="mu">${E(st)}</div><div class="big" style="margin-top:6px">${E(F.no)}</div><div class="lg">${E(F.fromN||F.from)} → ${E(F.toN||F.to)}</div>
+  <div class="mu mono" style="margin-top:4px">${E(F.from)} → ${E(F.to)} · ${E(F.ac||'A380')} · Takeoff ${E(F.to_z)}Z · Landing ~${E(F.ldg_z)}Z${F.alt?' · Alternate '+E(F.alt):''}</div>
+  <div class="btns"><button class="btn gd" data-go="map">Map</button><button class="btn" data-go="brief">Briefing</button><button class="btn" data-go="nav">NavLog</button><button class="btn" data-go="fuel">Times &amp; fuel</button></div></div>
+ <div class="cd"><h3>Overall risk</h3><div class="big" style="color:${DSH.overall==='HIGH'?'var(--bad)':DSH.overall==='LOW'?'var(--ok)':'var(--warn)'}">${E(DSH.overall||'—')}</div><div class="mu" style="margin-top:6px">${E(DSH.peak||'')}</div>
+  <div class="ar">${(DSH.areas||[]).map(a=>`<div><span>${E(a[0])}</span><span class="rk ${E(a[1])}">${E(a[1])}</span></div>`).join('')}</div></div></div>
+ <div class="mbg g4" style="margin-top:12px">${vs.map(v=>`<div class="cd vd" style="--c:${VC[v.v]||'var(--warn)'}"><b>${E(v.l)}</b><i>${E(v.v)}</i><span>${E(v.t)}</span></div>`).join('')}</div>
+ <div class="mbg g2" style="margin-top:12px">
+ <div class="cd"><h3>Risk items</h3>${(DSH.items||[]).map(i=>`<div class="it"><span><span class="rk ${E(i[0])}">${E(i[0])}</span></span><div><b>${E(i[1])}</b><p>${E(i[2])}</p></div></div>`).join('')}</div>
+ <div class="mbg">${ch.length?`<div class="cd"><h3>NH DARD charts · Rev ${E(C.dard.rev||'')}</h3>${ch.map(c=>`<div class="kv"><span>p.${c.p} · ${E(c.c)}</span><span>${fh(c.t0)}–${fh(c.t1)}</span></div>`).join('')}<div class="btns"><button class="btn" data-go="map" data-tab="escape">Escape routes on the map</button></div></div>`:''}
+ <div class="cd"><h3>Fuel and weights</h3>${fu.tof?`<div class="kv"><span>Takeoff fuel</span><span>${fu.tof[0].toFixed(1)} t</span></div>`:''}${fu.trip?`<div class="kv"><span>Trip</span><span>${fu.trip[0].toFixed(1)} t · ${fh(fu.trip[1])}</span></div>`:''}${fu.extra?`<div class="kv"><span>Extra</span><span>${fu.extra[0].toFixed(1)} t</span></div>`:''}${wt.etow?`<div class="kv"><span>TOW / MTOW</span><span>${wt.etow} / ${wt.mtow} t</span></div><div class="kv"><span>LW / MLW</span><span>${wt.elwt} / ${wt.mlwt} t</span></div>`:''}</div></div></div>`;
+ bindGo($('#vDash'))}
+// ---------- Times & fuel ----------
+const planLdgFob=()=>{const last=NAV.length?NAV[NAV.length-1].r:null;return last==null?null:last+(+C.xf||0)};
+function fuelV(){const fu=O.fuel||{},taxiOut=fu.taxi?fu.taxi[1]:null,std=hm(O.std),sta=hm(O.sta);
+ const sOB=at(day,std),sTO=tPlanTO,sL=at(tPlanTO,NAV.length?NAV[NAV.length-1].t:null);let sIB=at(day,sta);if(sIB&&sOB&&sIB<sOB)sIB+=864e5;
+ const rows=[['Off block','ob',sOB,fu.ramp?fu.ramp[0]:null,'fob'],['Takeoff','to',sTO,fu.tof?fu.tof[0]:null,'fto'],['Landing','ld',sL,planLdgFob(),'fld'],['On block','ib',sIB,null,'fib']];
+ const act=k=>{const a=hm(ST[k]);if(a==null||day==null)return null;let t=day+a*6e4;const ref=rows.find(r=>r[1]===k)[2];while(ref&&t<ref-12*36e5)t+=864e5;return t};
+ const fv=k=>ST[k]!=null&&ST[k]!==''?+ST[k]:null;
+ const d1=fv('fto')!=null&&fu.tof?fv('fto')-fu.tof[0]:null;const lastNav=[...NAV].reverse().find((r,i)=>fv('n'+(NAV.length-1-i))!=null);
+ let proj=planLdgFob(),how='Planned: REMF at destination + contingency and extra';
+ if(lastNav){const i=NAV.indexOf(lastNav);proj=planLdgFob()+(fv('n'+i)-(lastNav.r+(+C.xf||0)));how='From your last NavLog fuel at '+lastNav.n}else if(d1!=null){proj=planLdgFob()+d1;how='From your actual takeoff fuel'}
+ const min=(+C.altf||0)+(+C.frf||0);
+ $('#vFuel').innerHTML=`<div class="mbg g2"><div class="cd" style="padding:0"><table class="mt"><thead><tr><th></th><th>Scheduled</th><th>Actual</th><th></th><th>Planned fuel</th><th>Fuel on board</th><th></th></tr></thead><tbody>
+ ${rows.map(r=>{const a=act(r[1]),df=a&&r[2]?(a-r[2])/6e4:null,f=fv(r[4]),fd=f!=null&&r[3]!=null?f-r[3]:null;return `<tr><td class="w">${r[0]}</td><td>${fz(r[2])}</td><td><input class="en" inputmode="numeric" maxlength="4" data-k="${r[1]}" value="${E(ST[r[1]]||'')}" placeholder="hhmm"></td><td class="${df>0?'neg':'pos'}">${df==null?'':(df>0?'+':'')+fh(df)}</td><td>${r[3]==null?'—':r[3].toFixed(1)}</td><td><input class="en" inputmode="decimal" data-k="${r[4]}" value="${E(ST[r[4]]||'')}" placeholder="t"></td><td class="${fd<0?'neg':'pos'}">${fd==null?'':(fd>0?'+':'')+fd.toFixed(1)}</td></tr>`}).join('')}
+ </tbody></table><div class="mu" style="padding:10px 12px">Times Z · fuel in tonnes · tap a dashed box to enter. Entries stay on this iPad only.</div></div>
+ <div class="mbg"><div class="cd"><h3>Projected landing fuel</h3><div class="big" style="color:${proj!=null&&proj<min?'var(--bad)':'var(--gold)'}">${proj==null?'—':proj.toFixed(1)+' t'}</div><div class="mu" style="margin-top:4px">${E(how)}</div><div class="mu">Alternate + final reserve ${min.toFixed(1)} t${proj!=null?' · margin '+(proj-min).toFixed(1)+' t':''}</div></div>
+ <div class="cd"><h3>Flight time</h3><div class="kv"><span>Trip time</span><span>${fu.trip?fh(fu.trip[1]):'—'}</span></div><div class="kv"><span>Taxi out (plan)</span><span>${taxiOut!=null?fh(taxiOut):'—'}</span></div><div class="kv"><span>Block time (plan)</span><span>${sOB&&sIB?fh((sIB-sOB)/6e4):'—'}</span></div><div class="kv"><span>Block time (actual)</span><span>${act('ob')&&act('ib')?fh((act('ib')-act('ob'))/6e4):'—'}</span></div></div></div></div>
+ <div class="cd" style="margin-top:12px"><h3>OFP fuel</h3><div class="mbg g3">${[['Trip','trip'],['Contingency','cont'],['Alternate','altn'],['Final reserve','frsv'],['Extra','extra'],['Takeoff fuel','tof'],['Taxi','taxi'],['Ramp fuel','ramp']].filter(x=>fu[x[1]]).map(x=>`<div class="kv"><span>${x[0]}</span><span>${fu[x[1]][0].toFixed(1)} t${fu[x[1]][1]!=null&&x[1]!=='ramp'?' · '+fh(fu[x[1]][1]):''}</span></div>`).join('')}</div>
+ <div class="mu" style="margin-top:8px">The OFP REMF column leaves out contingency and extra (${(+C.xf||0).toFixed(1)} t): planned fuel on board = REMF + ${(+C.xf||0).toFixed(1)} t.</div></div>`;
+ bindIn($('#vFuel'),fuelV)}
+// ---------- NavLog ----------
+function navV(){const xf=+C.xf||0,t0=tTO(),now=Date.now(),fv=k=>ST[k]!=null&&ST[k]!==''?+ST[k]:null;
+ const pos=((C.dard&&C.dard.v&&C.dard.v.pos)||[]).map(p=>({dp:1,n:p.n,t:p.t,p:p.p}));
+ const rows=NAV.map((r,i)=>Object.assign({i},r)).concat(pos).sort((a,b)=>a.t-b.t||(a.dp?1:-1));
+ let nx=null;if(t0&&now>=t0)nx=NAV.findIndex(r=>t0+r.t*6e4>now);
+ const ata=i=>{const a=hm(ST['a'+i]);if(a==null||!t0)return null;let t=day+a*6e4;while(t<t0-6e5)t+=864e5;return t};
+ let lastA=null;NAV.forEach((r,i)=>{if(ata(i))lastA={i,d:(ata(i)-(t0+r.t*6e4))/6e4}});
+ const rem=t0?NAV.filter(r=>t0+r.t*6e4>now&&t0+r.t*6e4<now+36e5).map(r=>r.m||0):[];
+ const fl=x=>/^\d{4}$/.test(x)?x+' m':x;
+ const nxr=nx!=null&&nx>=0?NAV[nx]:null;
+ $('#vNav').innerHTML=`<div class="mbg g4" style="margin-bottom:12px">
+ <div class="cd"><h3>Plan vs actual</h3><div class="lg">${lastA?(Math.abs(lastA.d)<1?'On time':fh(Math.abs(lastA.d))+(lastA.d<0?' ahead':' behind')):'—'}</div><div class="mu">${lastA?'at '+E(NAV[lastA.i].n):'Enter an actual time (ATA)'}</div></div>
+ <div class="cd"><h3>Revised ETA</h3><div class="lg mono">${lastA?fz(t0+NAV[NAV.length-1].t*6e4+lastA.d*6e4)+'Z':fz(t0&&t0+NAV[NAV.length-1].t*6e4)+'Z'}</div><div class="mu">${E(F.to)} · plan ${fz(t0&&t0+(NAV.length?NAV[NAV.length-1].t:0)*6e4)}Z</div></div>
+ <div class="cd"><h3>Next waypoint</h3><div class="lg">${nxr?E(nxr.n)+' · '+fz(t0+nxr.t*6e4)+'Z':'—'}</div><div class="mu">${nxr?'in '+fh((t0+nxr.t*6e4-now)/6e4):(t0&&now<t0?'Before takeoff':'Flight complete')}</div></div>
+ <div class="cd"><h3>Highest MORA next 60 min</h3><div class="lg">${rem.length?(Math.max(...rem)*100).toLocaleString('en')+' ft':'—'}</div><div class="mu">Route max ${(Math.max(0,...NAV.map(r=>r.m||0))*100).toLocaleString('en')} ft</div></div></div>
+ <div class="tw"><table class="mt"><thead><tr><th>Waypoint</th><th>Airway</th><th>FL</th><th>EET</th><th>ETA</th><th>ATA</th><th>REMF</th><th>Plan FOB</th><th>FOB</th><th>Diff</th><th>Wind</th><th>MORA</th></tr></thead><tbody>
+ ${rows.map(r=>{if(r.dp)return `<tr class="dp"><td class="w">◆ ${E(r.n)}</td><td colspan="2">DARD p.${r.p}</td><td>${fh(r.t)}</td><td>${fz(t0&&t0+r.t*6e4)}</td><td colspan="7">Decision position: escape routes on the map (Escape tab)</td></tr>`;
+  const i=r.i,pf=r.r+xf,f=fv('n'+i),df=f!=null?f-pf:null,a=ata(i),eta=t0&&t0+r.t*6e4,cls=[i===nx?'nx':'',nx!=null&&i<nx&&!a?'past':'',/^TO[CD]$/.test(r.n)?'tc':''].join(' ');
+  return (r.fir?`<tr class="fir"><td colspan="12">${E(r.fir)}</td></tr>`:'')+`<tr class="${cls}"><td class="w">${i===nx?'▶ ':''}${E(r.n)}</td><td>${E(r.aw)}</td><td>${E(fl(r.fl))}</td><td>${fh(r.t)}</td><td>${fz(eta)}</td><td><input class="en" inputmode="numeric" maxlength="4" data-k="a${i}" value="${E(ST['a'+i]||'')}" placeholder="hhmm"></td><td>${r.r.toFixed(1)}</td><td>${pf.toFixed(1)}</td><td><input class="en" inputmode="decimal" data-k="n${i}" value="${E(ST['n'+i]||'')}" placeholder="t"></td><td class="${df<0?'neg':'pos'}">${df==null?'':(df>0?'+':'')+df.toFixed(1)}</td><td>${E(r.w)}</td><td>${r.m==null?'':r.m}</td></tr>`}).join('')}
+ </tbody></table></div><div class="mu" style="margin-top:8px">ETA from ${toAct()?'your actual':'the planned'} takeoff ${fz(t0)}Z. Plan FOB = REMF + ${xf.toFixed(1)} t (contingency and extra). Entries stay on this iPad only.</div>`;
+ bindIn($('#vNav'),navV);const nr=$('#vNav tr.nx');if(nr&&!navV.did){navV.did=1;setTimeout(()=>nr.scrollIntoView({block:'center'}),50)}}
+function bindIn(root,re){root.querySelectorAll('input.en').forEach(x=>x.onchange=()=>{const v=x.value.trim().replace(',','.');if(v)ST[x.dataset.k]=v;else delete ST[x.dataset.k];save();re()})}
+function bindGo(root){root.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{go(b.dataset.go);if(b.dataset.tab){const t=document.querySelector('[role=tab][data-t="'+b.dataset.tab+'"]');if(t)t.click()}})}
+// ---------- tabs ----------
+const BR=R.dataset.map?'flight.html?f='+encodeURIComponent(R.dataset.map)+'&v=brief':null;
+function go(v){if(v==='brief'){if(BR&&R.dataset.brief)location.href=BR;else alert('No briefing saved for this flight.');return}
+ document.body.dataset.view=v;document.querySelectorAll('#mbTabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
+ if(v==='dash')dash();if(v==='fuel')fuelV();if(v==='nav')navV();
+ try{sessionStorage.setItem('mb_view',v)}catch(e){}window.scrollTo(0,0);if(v==='map'){window.dispatchEvent(new Event('resize'));setTimeout(()=>window.scrollTo(0,0),80)}}
+document.querySelectorAll('#mbTabs button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+let v0='dash';try{v0=sessionStorage.getItem('mb_view')||'dash'}catch(e){}const hv=(location.hash||'').slice(1);if(['dash','map','fuel','nav'].includes(hv))v0=hv;if(v0==='brief')v0='dash';go(v0);
+})();
+</script>
