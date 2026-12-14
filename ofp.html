@@ -46,8 +46,8 @@ try{const q=new URLSearchParams(location.search),f=q.get('f');if(!/^f\/[0-9a-f]{
  if(!BR&&!mj.ofp)throw new Error(RF?'This reference is not saved.':'No original flight plan is saved for this flight.');
  buf=await FM.raw(k,(await FM.getJ(BR?mj.pdf:mj.ofp)).body);if(buf==null)throw new Error('This flight is not unlocked for this device (device '+k.id+').');
  name=(BR?mj.pdfname:mj.ofpname)||(BR?'Briefing.pdf':'OFP.pdf');
- const m=BR?name.match(/^EK(\d+)_([A-Z]{4})-([A-Z]{4})/):name.match(/^EK\.?(\d+)\.(\d\d[A-Za-z]{3}\d{4})\.([A-Z]{3})\.([A-Z]{3})/);
- $('#ttl').textContent=m?'EK'+m[1]+' '+m[BR?2:3]+'–'+m[BR?3:4]+(BR?' · Briefing':' · OFP'):(BR?'Briefing':'Original flight plan');document.title=$('#ttl').textContent;
+ const m=BR?name.match(/^(?:[A-Z]{2})?(\d+)_([A-Z]{4})-([A-Z]{4})/):name.match(/^[A-Z]{2}\.?(\d+)\.(\d\d[A-Za-z]{3}\d{4})\.([A-Z]{3})\.([A-Z]{3})/);
+ $('#ttl').textContent=m?'Flight '+m[1]+' '+m[BR?2:3]+'–'+m[BR?3:4]+(BR?' · Briefing':' · OFP'):(BR?'Briefing':'Original flight plan');document.title=$('#ttl').textContent;
  if(RF){const t=(q.get('t')||'Reference').slice(0,60);$('#ttl').textContent=t;document.title=t;$('#q').placeholder='Search (e.g. SLOP, 121.5, deviation, Shanwick)';name=t.replace(/[^\w ]+/g,'').replace(/ +/g,'_')+'.pdf'}
  if(BR){$('#q').placeholder='Search the briefing (e.g. LTFM, SIGMET, DP, FZRA)';const a=document.createElement('a');a.href='flight.html?f='+encodeURIComponent(f);a.textContent='Map';$('.bar .zb').before(a)}
  doc=await pdfjs.getDocument({data:new Uint8Array(buf.slice(0)),isEvalSupported:false}).promise;

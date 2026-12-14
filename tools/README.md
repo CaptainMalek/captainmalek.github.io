@@ -1,6 +1,6 @@
 # Flight Maps tools
 
-Used by Claude after each Emirates flight briefing. Nothing here is secret; flight data is only ever committed encrypted.
+Used by Claude after each flight briefing. Nothing here is secret; flight data is only ever committed encrypted.
 
 1. `make_map.py spec.json map.html` fills `map_template.html` with one flight (see the docstring for the spec format).
 2. `build_app.py add map.html <fid> <title> <YYYY-MM-DD> <route> <times> --brief brief.html --chart chart.svg --pdf Briefing.pdf`
@@ -71,8 +71,8 @@ Specs carry `cfg.frf` (final reserve, t) and `cfg.altf` (alternate fuel, t) from
 ## Escape procedures (OFP depressurisation diversions)
 - Per flight, after `cfg.dps` is in the spec and before `make_map.py`: `python3 tools/escape.py <spec.json> <ofp.txt>`. It reads each "*** DEPRESSURISATION DIVERSION ***" block and adds `esc` (before/after: OFP wording, kind back/fwd/pts, escape airport, fix positions from the OFP waypoints, `miss` for fixes with no position) to each DP. Check the printout for MISSING fixes.
 - Map (live_wx.js): the escape that applies at the current position is drawn bold dashed magenta (back/forward along the route gets a wide band), the others faint; "ESC <ICAO>" label. The DP box shows one line: "⛑ Escape now: … · NM ~time · after DP: …" (the Before/After text moves to the tab). Tapping it, or a DP diamond, opens the **Escape** tab: the OFP wording, distance and time from the position (planned TAS, no wind, joining the procedure at the leg nearest the aircraft), highest OFP MORA on filed-route legs (legs off the route flagged "check the chart"), the escape field's briefed and live weather, and every DP's before/after.
-- Where the escape follows the filed route before leaving it (e.g. EK15: on route to BKZ, then left onto ~233° to LGAV), the app works out the leave point and turn: the DP box says "on route to BKZ, then L → LGAV", the map rings the turn fix with "↰ L 49° → LGAV 233°", and the tab explains it. The OFP's "turn left/right" gives the side of the escape field, not the heading change at the DP.
-- Once the aircraft passes that leave fix along the filed route (e.g. BKZ on EK15, MAKOL on EK21), the escape is no longer drawn or shown in the DP box; the Escape tab says no procedure is in force and points to Nearest/DIV. Faint lines are drawn only for DPs still ahead.
+- Where the escape follows the filed route before leaving it (e.g. one flight: on route to BKZ, then left onto ~233° to LGAV), the app works out the leave point and turn: the DP box says "on route to BKZ, then L → LGAV", the map rings the turn fix with "↰ L 49° → LGAV 233°", and the tab explains it. The OFP's "turn left/right" gives the side of the escape field, not the heading change at the DP.
+- Once the aircraft passes that leave fix along the filed route (e.g. BKZ or MAKOL on earlier flights), the escape is no longer drawn or shown in the DP box; the Escape tab says no procedure is in force and points to Nearest/DIV. Faint lines are drawn only for DPs still ahead.
 - The tab bar scrolls sideways on narrow phones.
 
 ## NH DARD charts on the route
