@@ -1,0 +1,23 @@
+{
+  "rewrites": [
+    {
+      "source": "/v2/lat/:la/lon/:lo/dist/:d",
+      "destination": "/api/relay?la=:la&lo=:lo&d=:d"
+    },
+    {
+      "source": "/wx",
+      "destination": "/api/relay?mode=wx"
+    },
+    {
+      "source": "/pirep",
+      "destination": "/api/relay?mode=pirep"
+    },
+    {
+      "source": "/sat",
+      "destination": "/api/relay?mode=sat"
+    }
+  ],
+  "github": {
+    "silent": true
+  }
+}
