@@ -53,6 +53,7 @@ def page(src,date=''):
     fir=''
     if os.path.exists(os.path.join(T,'fir_path.txt')):
         fir='var FIRP="'+open(os.path.join(T,'fir_path.txt')).read()+'";var FIRL='+open(os.path.join(T,'fir_labels.json')).read()+';\n'
+        if os.path.exists(os.path.join(T,'fir_poly.json')):fir+='var FIRPOLY='+open(os.path.join(T,'fir_poly.json')).read()+';\n'
     if os.path.exists(os.path.join(T,'runways.json')):
         RW=json.load(open(os.path.join(T,'runways.json')));ids=set(re.findall(r'"c":\s*"([A-Z0-9]{4})"',h))
         fir+='var RWYS='+json.dumps({k:v for k,v in RW.items() if k in ids},separators=(',',':'))+';\n'
