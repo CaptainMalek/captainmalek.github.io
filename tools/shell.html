@@ -21,7 +21,9 @@ body>header{display:none!important}
 #mbTabs button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #mbTabs button[aria-selected=true]{color:var(--gold)}
 .mbv{display:none;padding:14px max(3vw,14px) 20px;max-width:1300px;margin:0 auto}
-body[data-view=dash] #vDash,body[data-view=fuel] #vFuel,body[data-view=nav] #vNav{display:block}
+body[data-view=dash] #vDash,body[data-view=fuel] #vFuel,body[data-view=nav] #vNav,body[data-view=brief] #vBrief{display:block}
+#vBrief{max-width:none;padding:0}#vBrief .bt{display:flex;align-items:center;gap:10px;padding:8px max(2vw,12px);border-bottom:1px solid var(--line);background:var(--card)}#vBrief .bt .sp{flex:1}#vBrief .bt .btn{padding:6px 12px;font-size:13px}
+#bFr{display:block;width:100%;border:0;background:#fff}
 body[data-view]:not([data-view=map])>:not(.keep):not(script):not(style){display:none!important}
 .mbg{display:grid;gap:12px}.g2{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:860px){.g2,.g3{grid-template-columns:1fr}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -87,6 +89,7 @@ input.en:focus{outline:2px solid var(--gold);border-style:solid}
 <section class="mbv keep" id="vDash"></section>
 <section class="mbv keep" id="vFuel"></section>
 <section class="mbv keep" id="vNav"></section>
+<section class="mbv keep" id="vBrief"><div class="bt"><span id="bMsg" class="mu">Opening the briefing…</span><span class="sp"></span><button class="btn" id="bPdf" hidden>Share / save PDF</button></div><iframe id="bFr" title="Briefing"></iframe></section>
 <nav id="mbTabs" class="keep">
  <button data-v="dash"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</button>
  <button data-v="brief"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg>Briefing</button>
@@ -177,11 +180,28 @@ function bindIn(root,re){root.querySelectorAll('input.en').forEach(x=>x.onchange
 function bindGo(root){root.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{go(b.dataset.go);if(b.dataset.tab){const t=document.querySelector('[role=tab][data-t="'+b.dataset.tab+'"]');if(t)t.click()}})}
 // ---------- tabs ----------
 const BR=R.dataset.map?'flight.html?f='+encodeURIComponent(R.dataset.map)+'&v=brief':null;
-function go(v){if(v==='brief'){if(BR&&R.dataset.brief)location.href=BR;else alert('No briefing saved for this flight.');return}
+function go(v){
  document.body.dataset.view=v;document.querySelectorAll('#mbTabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('#mbRail button').forEach(b=>b.setAttribute('aria-selected',b.dataset.r===v));
- if(v==='dash')dash();if(v==='fuel')fuelV();if(v==='nav')navV();
+ if(v==='dash')dash();if(v==='fuel')fuelV();if(v==='nav')navV();if(v==='brief')briefV();
  try{sessionStorage.setItem('mb_view',v)}catch(e){}window.scrollTo(0,0);if(v==='map'){window.dispatchEvent(new Event('resize'));setTimeout(()=>window.scrollTo(0,0),80)}}
 
+
+// ---------- Briefing (shown inside the flight page) ----------
+let bState=0,bWant='';const bFr=$('#bFr');
+function bSize(){const t=$('#mbTop').getBoundingClientRect().bottom,bb=$('#mbTabs'),bh=bb&&getComputedStyle(bb).display!=='none'?bb.offsetHeight:0,tb=$('#vBrief .bt').offsetHeight;bFr.style.height=Math.max(300,innerHeight-t-bh-tb)+'px'}
+function bJump(){if(!bWant||bState!==2)return;try{const d=bFr.contentDocument,el=d&&d.getElementById(bWant);if(el){el.scrollIntoView({block:'start'});bWant=''}}catch(e){}}
+async function briefV(sec){if(sec!=null)bWant=sec;bSize();if(bState===2){bJump();return}if(bState===1)return;bState=1;
+ const msg=$('#bMsg');
+ try{if(!window.FM)await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='crypto.js';sc.onload=ok;sc.onerror=()=>no(new Error('Could not load the app files.'));document.head.appendChild(sc)});
+  if(!R.dataset.map)throw new Error('Open this flight from the Flights page.');
+  const k=await FM.key(),mj=await FM.getJ(R.dataset.map);if(!mj.brief)throw new Error('No briefing saved for this flight.');
+  let h=await FM.open(k,(await FM.getJ(mj.brief)).body);if(h==null)throw new Error('This briefing is not unlocked for this device.');
+  h=h.replace('<html','<html data-map="'+R.dataset.map+'"').replace(/<head>/i,'<head><base href="'+location.href.split('#')[0]+'"><style>.fmbar{display:none!important}body{margin-top:0}@media screen{body{font-size:11pt!important;max-width:1150px;margin:0 auto!important;padding:12px 22px 40px!important}}</style>');
+  bFr.onload=()=>{bState=2;setTimeout(bJump,80)};bFr.srcdoc=h;
+  msg.textContent=(F.no?F.no+' · ':'')+'Briefing';
+  if(mj.pdf){const b=$('#bPdf');b.hidden=false;b.onclick=async()=>{b.textContent='Preparing…';try{const buf=await FM.raw(k,(await FM.getJ(mj.pdf)).body);const f=new File([buf],mj.pdfname||'Briefing.pdf',{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});else window.open(URL.createObjectURL(f),'_blank')}catch(e){if(e&&e.name!=='AbortError')alert('Could not open the PDF: '+(e.message||e))}b.textContent='Share / save PDF'}}
+ }catch(e){bState=0;msg.textContent=String(e.message||e)}}
+addEventListener('resize',()=>{if(document.body.dataset.view==='brief')bSize()});
 // ---------- left rail + collapsible sub-menus (wide screens) ----------
 const SUB=$('#mbSub'),SCR=$('#mbScrim');let subFor=null;
 const SUBS={
@@ -199,7 +219,7 @@ function openSub(v){const it=(SUBS[v]?SUBS[v]():[]);if(!it.length){closeSub();re
  SUB.querySelectorAll('a[data-to]').forEach(a=>a.onclick=()=>subGo(v,a.dataset.to));
  SUB.classList.add('open');SCR.classList.add('on')}
 function subGo(v,to){closeSub();
- if(to.startsWith('b:')){if(BR&&R.dataset.brief)location.href=BR+(to.length>2?'#'+to.slice(2):'');else alert('No briefing saved for this flight.');return}
+ if(to.startsWith('b:')){go('brief');briefV(to.slice(2));return}
  if(document.body.dataset.view!==v)go(v);
  setTimeout(()=>{if(to.startsWith('t:')){const t=document.querySelector('[role=tab][data-t="'+to.slice(2)+'"]');if(t)t.click();return}
   if(to==='nx'){const r=$('#vNav tr.nx');if(r)r.scrollIntoView({block:'center',behavior:'smooth'});else alert('No next waypoint: the flight is not airborne now.');return}
@@ -210,8 +230,8 @@ document.querySelectorAll('#mbRail button').forEach(b=>b.onclick=()=>{const r=b.
  if(r==='flights'){location.href='index.html';return}
  if(r==='theme'){thb.click();return}
  if(subFor===r){closeSub();return}
- if(r!=='brief')go(r);openSub(r)});
+ go(r);openSub(r)});
 document.querySelectorAll('#mbTabs button').forEach(b=>b.onclick=()=>go(b.dataset.v));
-let v0='dash';try{v0=sessionStorage.getItem('mb_view')||'dash'}catch(e){}const hv=(location.hash||'').slice(1);if(['dash','map','fuel','nav'].includes(hv))v0=hv;if(v0==='brief')v0='dash';go(v0);
+let v0='dash';try{v0=sessionStorage.getItem('mb_view')||'dash'}catch(e){}const hv=(location.hash||'').slice(1);if(['dash','map','fuel','nav','brief'].includes(hv))v0=hv;go(v0);
 })();
 </script>
