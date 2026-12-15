@@ -31,6 +31,7 @@ body[data-view]:not([data-view=map])>:not(.keep):not(script):not(style){display:
 .cd h3{margin:0 0 12px;font:800 13.5px Inter,-apple-system,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}.tiles div{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.tiles small{display:block;font:700 11px Inter,-apple-system,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}.tiles b{display:block;margin-top:4px;font:600 22px "JetBrains Mono",ui-monospace,Menlo,monospace;color:var(--ink)}.tiles sup{font-size:12px;color:var(--gold);margin-left:2px}
 .ft{border-collapse:collapse;width:100%;max-width:560px;font-size:15px}.ft td{padding:8px 4px;border-bottom:1px solid var(--line)}.ft td:nth-child(2),.ft td:nth-child(3){text-align:right;font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;white-space:nowrap}.ft td:nth-child(3){width:80px;color:var(--mute)}.ft tr.tot td{font-weight:700;border-top:2px solid var(--gold);color:var(--ink)}.ft tr.tot td:first-child{color:var(--gold)}
+.sh{font:700 11px Inter,-apple-system,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:2px 0 4px}.mg{font-style:normal;color:var(--mute);font-size:12px;margin-left:8px;font-family:Inter,-apple-system,system-ui,sans-serif}
 .big{font:700 34px/1.05 Inter,-apple-system,system-ui,sans-serif;color:var(--gold)}
 .lg{font-size:20px;font-weight:600}
 .mu{color:var(--mute);font-size:13px}
@@ -137,7 +138,18 @@ function dash(){const vs=[...document.querySelectorAll('.verd .vc')].map(v=>{con
  <div class="mbg g2" style="margin-top:12px">
  <div class="cd" id="d-items"><h3>Risk items</h3>${(DSH.items||[]).map(i=>`<div class="it"><span><span class="rk ${E(i[0])}">${E(i[0])}</span></span><div><b>${E(i[1])}</b><p>${E(i[2])}</p></div></div>`).join('')}</div>
  <div class="mbg">${ch.length?`<div class="cd" id="d-dard"><h3>NH DARD charts · Rev ${E(C.dard.rev||'')}</h3>${ch.map(c=>`<div class="kv"><span>p.${c.p} · ${E(c.c)}</span><span>${fh(c.t0)}–${fh(c.t1)}</span></div>`).join('')}<div class="btns"><button class="btn" data-go="map" data-tab="escape">Escape routes on the map</button></div></div>`:''}
- <div class="cd" id="d-fuel"><h3>Planned fuel and weights · OFP</h3>${fu.tof?`<div class="kv"><span>Takeoff fuel</span><span>${fu.tof[0].toFixed(1)} t</span></div>`:''}${fu.trip?`<div class="kv"><span>Trip</span><span>${fu.trip[0].toFixed(1)} t · ${fh(fu.trip[1])}</span></div>`:''}${fu.extra?`<div class="kv"><span>Extra</span><span>${fu.extra[0].toFixed(1)} t</span></div>`:''}${wt.etow?`<div class="kv"><span>TOW / MTOW</span><span>${wt.etow} / ${wt.mtow} t</span></div><div class="kv"><span>LW / MLW</span><span>${wt.elwt} / ${wt.mlwt} t</span></div>`:''}</div></div></div>`;
+</div></div>
+ <div class="cd" id="d-ofp" style="margin-top:12px"><h3>OFP · fuel and weights</h3><div class="mbg g2" style="gap:28px">
+  <div><table class="ft" style="max-width:none">${[['Trip','trip'],['Contingency','cont'],['Alternate','altn'],['Final reserve','frsv'],['Extra','extra'],['Takeoff fuel','tof',1],['Taxi','taxi'],['Ramp fuel','ramp',1]].filter(x=>fu[x[1]]).map(x=>`<tr class="${x[2]?'tot':''}"><td>${x[0]}</td><td>${fu[x[1]][0].toFixed(1)} t</td><td>${fu[x[1]][1]!=null&&x[1]!=='ramp'&&x[1]!=='tof'?fh(fu[x[1]][1]):''}</td></tr>`).join('')}</table>
+   <div class="mu" style="margin-top:10px">The OFP REMF column leaves out contingency and extra (${(+C.xf||0).toFixed(1)} t): planned fuel on board = REMF + ${(+C.xf||0).toFixed(1)} t.</div></div>
+  <div><div class="sh">Flight plan</div>
+   <div class="kv"><span>OFP number</span><span>${E(O.ofp||'—')}</span></div>
+   <div class="kv"><span>Initial planned level</span><span>${O.plndfl?'FL'+E(O.plndfl):'—'}</span></div>
+   <div class="kv"><span>Cruise degradation</span><span>${O.crzdeg?E(O.crzdeg.replace(/^P/,'+').replace(/^M/,'−'))+' %':'—'}</span></div>
+   <div class="kv"><span>Cost index</span><span>${E(O.ci||'—')}${O.crz?' · '+E(O.crz):''}</span></div>
+   <div class="sh" style="margin-top:18px">Weights · estimated / maximum</div>
+   ${[['Zero fuel','EZFW','MZFW'],['Takeoff','ETOW','MTOW'],['Landing','ELWT','MLWT']].map(x=>{const w=O.wts||{},a=w[x[1]],b=w[x[2]];return `<div class="kv"><span>${x[0]}</span><span>${a!=null?a.toFixed(1):'—'} / ${b!=null?b.toFixed(1):'—'} t${a!=null&&b!=null?` <em class="mg">${(b-a).toFixed(1)} margin</em>`:''}</span></div>`}).join('')}
+  </div></div></div>`;
  bindGo($('#vDash'));$('#vDash').querySelectorAll('.vd[data-sec]').forEach(c=>c.onclick=()=>{go('brief');briefV(c.dataset.sec)})}
 // ---------- Times & fuel ----------
 const planLdgFob=()=>{const last=NAV.length?NAV[NAV.length-1].r:null;return last==null?null:last+(+C.xf||0)};
@@ -155,8 +167,7 @@ function fuelV(){const fu=O.fuel||{},taxiOut=fu.taxi?fu.taxi[1]:null,std=hm(O.st
  </tbody></table><div class="mu" style="padding:10px 12px">Times Z · fuel in tonnes · tap a dashed box to enter. Entries stay on this iPad only.</div></div>
  <div class="mbg"><div class="cd" id="f-proj"><h3>Projected landing fuel</h3><div class="big" style="color:${proj!=null&&proj<min?'var(--bad)':'var(--gold)'}">${proj==null?'—':proj.toFixed(1)+' t'}</div><div class="mu" style="margin-top:4px">${E(how)}</div><div class="mu">Alternate + final reserve ${min.toFixed(1)} t${proj!=null?' · margin '+(proj-min).toFixed(1)+' t':''}</div></div>
  <div class="cd" id="f-time"><h3>Flight time</h3><div class="kv"><span>Trip time</span><span>${fu.trip?fh(fu.trip[1]):'—'}</span></div><div class="kv"><span>Taxi out (plan)</span><span>${taxiOut!=null?fh(taxiOut):'—'}</span></div><div class="kv"><span>Block time (plan)</span><span>${sOB&&sIB?fh((sIB-sOB)/6e4):'—'}</span></div><div class="kv"><span>Block time (actual)</span><span>${act('ob')&&act('ib')?fh((act('ib')-act('ob'))/6e4):'—'}</span></div></div></div></div>
- <div class="cd" id="f-ofp" style="margin-top:12px"><h3>OFP fuel</h3><table class="ft">${[['Trip','trip'],['Contingency','cont'],['Alternate','altn'],['Final reserve','frsv'],['Extra','extra'],['Takeoff fuel','tof',1],['Taxi','taxi'],['Ramp fuel','ramp',1]].filter(x=>fu[x[1]]).map(x=>`<tr class="${x[2]?'tot':''}"><td>${x[0]}</td><td>${fu[x[1]][0].toFixed(1)} t</td><td>${fu[x[1]][1]!=null&&x[1]!=='ramp'&&x[1]!=='tof'?fh(fu[x[1]][1]):''}</td></tr>`).join('')}</table>
- <div class="mu" style="margin-top:10px">The OFP REMF column leaves out contingency and extra (${(+C.xf||0).toFixed(1)} t): planned fuel on board = REMF + ${(+C.xf||0).toFixed(1)} t.</div></div>`;
+ </div>`;
  bindIn($('#vFuel'),fuelV)}
 // ---------- NavLog ----------
 function navV(){const xf=+C.xf||0,t0=tTO(),now=Date.now(),fv=k=>ST[k]!=null&&ST[k]!==''?+ST[k]:null;
