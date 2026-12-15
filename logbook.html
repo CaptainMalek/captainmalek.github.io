@@ -1,0 +1,99 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>mBrief · Logbook</title><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="icon-180.png">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('fm_theme')||'dark'}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f4ef,#0b1430);--card:light-dark(#fff,#0f1b3d);--card2:light-dark(#f7f7f2,#16244d);--line:light-dark(#d8dccf,#24365f);--ink:light-dark(#16202a,#e8ecf5);--mute:light-dark(#5d6a76,#97a3c2);--gold:light-dark(#9a7418,#e2b74a);--ok:light-dark(#1d7a3a,#5fd38a);--warn:light-dark(#b85c00,#f0a641)}
+:root[data-theme=dark]{color-scheme:dark}:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:15px Inter,-apple-system,system-ui,"Segoe UI",sans-serif}
+.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+#rail{position:fixed;left:0;top:0;bottom:0;width:76px;background:#081029;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:4px;padding:max(10px,env(safe-area-inset-top)) 0 12px;z-index:50}
+#rail .lg img{width:40px;height:40px;border-radius:10px;display:block;margin:2px 0 12px}
+#rail a,#rail button{width:62px;border:0;background:none;color:#97a3c2;border-radius:12px;padding:8px 0 6px;display:flex;flex-direction:column;align-items:center;gap:3px;font:500 10.5px Inter,-apple-system,system-ui,sans-serif;cursor:pointer;text-decoration:none;text-align:center}
+#rail svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#rail .on{color:#0b1430;background:#e2b74a}#rail .sp{flex:1}#rail .dv{width:44px;height:1px;background:rgba(255,255,255,.14);margin:6px 0 8px}
+main{margin-left:76px;padding:16px max(2.5vw,16px) 40px}
+@media(max-width:899px){#rail{display:none}main{margin-left:0}}
+h1{margin:4px 0 2px;font:700 24px Inter,-apple-system,system-ui,sans-serif}h1 b{color:var(--gold)}.sub{color:var(--mute);font-size:13px;margin-bottom:14px}
+.cd{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.cd h3{margin:0 0 12px;font:800 13.5px Inter,-apple-system,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.mu{color:var(--mute);font-size:13px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}.tiles div{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:9px 12px}.tiles small{display:block;font:700 10.5px Inter,-apple-system,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}.tiles b{display:block;margin-top:3px;font:600 20px "JetBrains Mono",ui-monospace,Menlo,monospace}
+.tw{overflow:auto;border:1px solid var(--line);border-radius:10px}
+table.lb{border-collapse:collapse;font-size:12.5px;white-space:nowrap;min-width:100%}
+table.lb th{background:var(--card2);font:700 10px Inter,-apple-system,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);padding:6px 7px;border:1px solid var(--line);text-align:center;position:sticky;top:0}
+table.lb th.g{color:var(--gold)}
+table.lb td{padding:6px 7px;border:1px solid var(--line);text-align:right;font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+table.lb td.t{text-align:left;font-family:Inter,-apple-system,system-ui,sans-serif}
+table.lb tr.tot td{font-weight:700;background:var(--card2)}table.lb tr.tot td.t{color:var(--gold)}
+.btn{background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:8px 13px;font:600 14px Inter,-apple-system,system-ui,sans-serif;cursor:pointer}.btn.gd{background:var(--gold);color:#0b1430;border-color:var(--gold)}
+.bf{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px 14px;margin-top:10px}
+.bf label{display:flex;flex-direction:column;gap:4px;font:700 10.5px Inter,-apple-system,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.bf input{background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 9px;font:600 14px "JetBrains Mono",ui-monospace,Menlo,monospace}
+details summary{cursor:pointer;font:800 13.5px Inter,-apple-system,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);list-style:none}
+details summary::after{content:' ▸';color:var(--mute)}details[open] summary::after{content:' ▾'}
+.empty{padding:22px;text-align:center;color:var(--mute)}
+</style></head><body>
+<nav id="rail">
+ <a class="lg" href="index.html" title="Home"><img src="icon-192.png" alt="mBrief"></a>
+ <a href="index.html"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Home</a>
+ <a class="on" href="logbook.html"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg>Logbook</a>
+ <span class="sp"></span>
+ <button id="th"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>Day / night</button>
+</nav>
+<main>
+ <h1><b>m</b>Brief Logbook</h1>
+ <div class="sub">Layout of your Canadian pilot logbook (CARs 401.08 personal log) · times in h:mm · entries and balances are kept on this device</div>
+ <div class="cd"><h3>Totals</h3><div class="tiles" id="tot"></div></div>
+ <div class="cd"><h3>Recency</h3><div id="rec"></div></div>
+ <div class="cd"><h3>Flights</h3><div class="tw"><table class="lb" id="tbl"></table></div>
+  <div class="mu" style="margin-top:8px">Flights appear here once saved from a flight's Times &amp; fuel → Logbook entry. Multi-engine because the A380 is multi-engine. Cross-country is counted for PIC time (the book has no co-pilot cross-country column). Take-offs &amp; landings counts your landings, day or night by the sun at the time.</div></div>
+ <div class="cd"><details id="bfd"><summary>Brought forward · totals from your current logbook</summary>
+  <div class="mu" style="margin-top:8px">Enter the totals from your existing logbook up to the date below (h:mm, or a number for take-offs and landings). They are added to the flights logged in mBrief.</div>
+  <div class="bf" id="bf"></div>
+  <div style="margin-top:12px;display:flex;gap:10px;align-items:center"><button class="btn gd" id="bfs">Save brought forward</button><span class="mu" id="bfm"></span></div></details></div>
+</main>
+<script>
+(()=>{const $=s=>document.querySelector(s),E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const R=document.documentElement;$('#th').onclick=()=>{R.dataset.theme=R.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('fm_theme',R.dataset.theme)}catch(e){}};
+const fh=m=>{m=Math.round(+m||0);return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};
+const pm=v=>{v=String(v||'').trim();if(!v)return 0;const m=/^(\d+):(\d{1,2})$/.exec(v);if(m)return +m[1]*60+ +m[2];const n=parseFloat(v.replace(',','.'));return isNaN(n)?0:Math.round(n*60)};
+let LB={},BF={};try{LB=JSON.parse(localStorage.getItem('mb_logbook')||'{}')}catch(e){}try{BF=JSON.parse(localStorage.getItem('mb_logbook_bf')||'{}')}catch(e){}
+// Transport Canada pro-logbook columns: [key, group, label, kind] kind m = minutes, n = count
+const COLS=[['seDD','Single-engine','Day dual','m'],['seDP','Single-engine','Day PIC','m'],['seND','Single-engine','Night dual','m'],['seNP','Single-engine','Night PIC','m'],
+ ['meDD','Multi-engine','Day dual','m'],['meDP','Multi-engine','Day PIC','m'],['meDC','Multi-engine','Day co-pilot','m'],['meND','Multi-engine','Night dual','m'],['meNP','Multi-engine','Night PIC','m'],['meNC','Multi-engine','Night co-pilot','m'],
+ ['imc','Instrument','Actual IMC','m'],['hood','Instrument','Hood','m'],['sim','Instrument','Flight sim','m'],['appr','Instrument','IFR appr.','n'],
+ ['xcDD','Cross-country','Day dual','m'],['xcDP','Cross-country','Day PIC','m'],['xcND','Cross-country','Night dual','m'],['xcNP','Cross-country','Night PIC','m'],
+ ['tlD','Take-offs & landings','Day','n'],['tlN','Take-offs & landings','Night','n']];
+const G10=['seDD','seDP','seND','seNP','meDD','meDP','meDC','meND','meNP','meNC'];   // book: Grand total = columns 1 to 10
+function cols(e){const c=e.calc||{},i=e.in||{},fn=i.fn||'PIC',d=c.day||0,n=c.night||0,o={};COLS.forEach(k=>o[k[0]]=0);
+ const pic=fn==='PIC'||fn==='PICUS'||fn==='Instructor',cop=fn==='Co-pilot';
+ if(pic){o.meDP=d;o.meNP=n;o.xcDP=d;o.xcNP=n}else if(cop){o.meDC=d;o.meNC=n}
+ o.imc=pm(i.imc);o.appr=+i.appr||0;o.tlD=c.ldD||0;o.tlN=c.ldN||0;return o}
+const rows=Object.values(LB).filter(e=>e&&e.calc&&e.in).sort((a,b)=>(a.calc.tOff||0)-(b.calc.tOff||0));
+const sum=list=>{const s={};COLS.forEach(k=>s[k[0]]=0);list.forEach(o=>COLS.forEach(k=>s[k[0]]+=o[k[0]]||0));return s};
+const per=rows.map(cols),S=sum(per),B={};COLS.forEach(k=>B[k[0]]=k[3]==='n'?(+BF[k[0]]||0):pm(BF[k[0]]));const T=sum([S,B]);
+const cell=(k,v)=>k[3]==='n'?(v||''):(v?fh(v):'');
+// table
+const groups=[];COLS.forEach(k=>{const g=groups[groups.length-1];if(g&&g[0]===k[1])g[1]++;else groups.push([k[1],1])});
+let h=`<thead><tr><th rowspan="2">Date</th><th rowspan="2">Type</th><th rowspan="2">Reg</th><th rowspan="2">PIC</th><th rowspan="2">Co-pilot / crew</th><th rowspan="2">From</th><th rowspan="2">To</th>${groups.map(g=>`<th class="g" colspan="${g[1]}">${g[0]}</th>`).join('')}<th rowspan="2">Remarks</th></tr><tr>${COLS.map((k,x)=>`<th>${k[2]}${x<10?`<br><span style="color:var(--gold)">${x+1}</span>`:''}</th>`).join('')}</tr></thead><tbody>`;
+if(!rows.length)h+=`<tr><td class="t empty" colspan="${COLS.length+8}">No flights saved yet.</td></tr>`;
+rows.forEach((e,j)=>{const i=e.in,o=per[j],dt=(i.date||'').split('-').reverse().join('/');
+ h+=`<tr><td class="t mono">${E(dt)}</td><td class="t">${E(i.type)}</td><td class="t">${E(i.reg)}</td><td class="t">${E(i.fn==='PIC'?(i.pic||'Self'):i.pic)}${i.fn==='PICUS'?' <span class="mu">(PICUS · countersign)</span>':''}</td><td class="t">${E(i.crew)}</td><td class="t">${E(i.from)}</td><td class="t">${E(i.to)}</td>${COLS.map(k=>`<td>${cell(k,o[k[0]])}</td>`).join('')}<td class="t">${E([e.flight?'Flight '+e.flight:'',i.rmk].filter(Boolean).join(' · '))}</td></tr>`});
+const trow=(lab,o)=>`<tr class="tot"><td class="t" colspan="7">${lab}</td>${COLS.map(k=>`<td>${k[3]==='n'?(o[k[0]]||0):fh(o[k[0]])}</td>`).join('')}<td></td></tr>`;
+h+=trow('Logged in mBrief',S)+trow('Totals forwarded'+(BF.asof?' · to '+E(BF.asof.split('-').reverse().join('/')):''),B)+trow('Totals to date',T)+`<tr class="tot"><td class="t" colspan="7">Grand total (columns 1 to 10)</td><td colspan="10" style="text-align:center">${fh(G10.reduce((a,k)=>a+T[k],0))}</td><td colspan="${COLS.length-10+1}"></td></tr></tbody>`;
+$('#tbl').innerHTML=h;
+// totals tiles
+const sumk=ks=>ks.reduce((a,k)=>a+T[k],0);
+const tl=[['Grand total',fh(sumk(G10))],['PIC',fh(sumk(['seDP','seNP','meDP','meNP']))],['Co-pilot',fh(sumk(['meDC','meNC']))],['Multi-engine',fh(sumk(['meDD','meDP','meDC','meND','meNP','meNC']))],['Night',fh(sumk(['seND','seNP','meND','meNP','meNC']))],['Actual IMC',fh(T.imc)],['IFR approaches',T.appr],['Take-offs & landings',T.tlD+T.tlN]];
+$('#tot').innerHTML=tl.map(t=>`<div><small>${t[0]}</small><b>${t[1]}</b></div>`).join('');
+// recency
+const now=Date.now(),win=d=>{const t0=now-d*864e5;let to=0,ap=0,ld=0;rows.forEach(e=>{const c=e.calc;if(c.tOff>=t0&&c.tOff<=now)to+=(c.toD||0)+(c.toN||0);if(c.tOn>=t0&&c.tOn<=now){ld+=(c.ldD||0)+(c.ldN||0);ap+=+e.in.appr||0}});return[to,ap,ld]};
+const a=win(30),m=win(45),b=win(90),ok=b[0]>=3&&b[1]>=3&&b[2]>=3;
+$('#rec').innerHTML=`<div class="tw" style="display:inline-block"><table class="lb"><tr><th></th><th>30 days</th><th>45 days</th><th>90 days</th></tr>${['Take-offs','Approaches','Landings'].map((l,x)=>`<tr><td class="t">${l}</td><td>${a[x]}</td><td>${m[x]}</td><td>${b[x]}</td></tr>`).join('')}</table></div>
+ <div class="mu" style="margin-top:8px">${ok?'<span style="color:var(--ok)">✓</span> 3 take-offs, approaches and landings in the last 90 days (FCL.060).':'<span style="color:var(--warn)">⚠</span> Fewer than 3 take-offs, approaches or landings in 90 days among flights logged in mBrief: check your full records (FCL.060).'}</div>`;
+// brought forward form
+$('#bf').innerHTML=`<label>As of date<input type="date" data-b="asof" value="${E(BF.asof||'')}"></label>`+COLS.map(k=>`<label>${k[1]} · ${k[2]}<input data-b="${k[0]}" value="${E(BF[k[0]]||'')}" placeholder="${k[3]==='n'?'0':'h:mm'}" inputmode="${k[3]==='n'?'numeric':'decimal'}"></label>`).join('');
+if(!Object.keys(BF).length)$('#bfd').open=true;
+$('#bfs').onclick=()=>{const o={};document.querySelectorAll('[data-b]').forEach(x=>{if(x.value.trim())o[x.dataset.b]=x.value.trim()});try{localStorage.setItem('mb_logbook_bf',JSON.stringify(o));$('#bfm').textContent='Saved ✓';setTimeout(()=>location.reload(),500)}catch(e){$('#bfm').textContent='Could not save on this device.'}};
+})();
+</script></body></html>
