@@ -10,7 +10,7 @@
 #rail .lg img{width:40px;height:40px;border-radius:10px;display:block;margin:2px 0 12px}
 #rail a,#rail button{width:62px;border:0;background:none;color:#97a3c2;border-radius:12px;padding:8px 0 6px;display:flex;flex-direction:column;align-items:center;gap:3px;font:500 10.5px Inter,-apple-system,system-ui,sans-serif;cursor:pointer;text-decoration:none;text-align:center}
 #rail svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-#rail .on{color:#0b1430;background:#e2b74a}#rail .sp{flex:1}#rail .dv{width:44px;height:1px;background:rgba(255,255,255,.14);margin:6px 0 8px}
+#rail .on{color:#0b1430;background:#e2b74a}#rail a.off{opacity:.35;pointer-events:none}#rail .sp{flex:1}#rail .dv{width:44px;height:1px;background:rgba(255,255,255,.14);margin:6px 0 8px}
 main{margin-left:76px;padding:16px max(2.5vw,16px) 40px}
 @media(max-width:899px){#rail{display:none}main{margin-left:0}}
 h1{margin:4px 0 2px;font:700 24px Inter,-apple-system,system-ui,sans-serif}h1 b{color:var(--gold)}.sub{color:var(--mute);font-size:13px;margin-bottom:14px}
@@ -35,8 +35,13 @@ details summary::after{content:' ▸';color:var(--mute)}details[open] summary::a
 </style></head><body>
 <nav id="rail">
  <a class="lg" href="index.html" title="Home"><img src="icon-192.png" alt="mBrief"></a>
- <a href="index.html"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Home</a>
- <a class="on" href="logbook.html"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg>Logbook</a>
+ <a href="index.html"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Home</a><span class="dv"></span>
+ <a class="fl" data-v="dash" href="index.html"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</a>
+ <a class="fl" data-v="map" href="index.html"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Map</a>
+ <a class="fl" data-v="nav" href="index.html"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>NavLog</a>
+ <a class="fl" data-v="fuel" href="index.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 13V9M12 2v3"/></svg>Times &amp; fuel</a>
+ <a class="fl" data-v="brief" href="index.html"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg>Briefing</a>
+ <span class="dv"></span><a class="on" href="logbook.html"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg>Logbook</a>
  <span class="sp"></span>
  <button id="th"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>Day / night</button>
 </nav>
@@ -53,6 +58,8 @@ details summary::after{content:' ▸';color:var(--mute)}details[open] summary::a
   <div style="margin-top:12px;display:flex;gap:10px;align-items:center"><button class="btn gd" id="bfs">Save brought forward</button><span class="mu" id="bfm"></span></div></details></div>
 </main>
 <script>
+// flight screens open the last flight you had open
+(()=>{let f='';try{f=localStorage.getItem('mb_lastflight')||''}catch(e){}document.querySelectorAll('#rail a.fl').forEach(a=>{if(f)a.href='flight.html?f='+encodeURIComponent(f)+'&view='+a.dataset.v;else{a.classList.add('off');a.title='Open a flight from Home first'}})})();
 (()=>{const $=s=>document.querySelector(s),E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 const R=document.documentElement;$('#th').onclick=()=>{R.dataset.theme=R.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('fm_theme',R.dataset.theme)}catch(e){}};
 const fh=m=>{m=Math.round(+m||0);return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};

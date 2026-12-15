@@ -250,6 +250,7 @@ function navV(){const xf=+C.xf||0,t0=tTO(),now=Date.now(),fv=k=>ST[k]!=null&&ST[
 function bindIn(root,re){root.querySelectorAll('input.en').forEach(x=>x.onchange=()=>{const v=x.value.trim().replace(',','.');if(v)ST[x.dataset.k]=v;else delete ST[x.dataset.k];save();re()})}
 function bindGo(root){root.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{go(b.dataset.go);if(b.dataset.tab){const t=document.querySelector('[role=tab][data-t="'+b.dataset.tab+'"]');if(t)t.click()}})}
 // ---------- tabs ----------
+try{if(R.dataset.map)localStorage.setItem('mb_lastflight',R.dataset.map)}catch(e){}
 const BR=R.dataset.map?'flight.html?f='+encodeURIComponent(R.dataset.map)+'&v=brief':null;
 function go(v){
  document.body.dataset.view=v;document.querySelectorAll('#mbTabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('#mbRail button').forEach(b=>b.setAttribute('aria-selected',b.dataset.r===v));
