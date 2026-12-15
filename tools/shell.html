@@ -32,6 +32,8 @@ body[data-view]:not([data-view=map])>:not(.keep):not(script):not(style){display:
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}.tiles div{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.tiles small{display:block;font:700 11px Inter,-apple-system,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}.tiles b{display:block;margin-top:4px;font:600 22px "JetBrains Mono",ui-monospace,Menlo,monospace;color:var(--ink)}.tiles sup{font-size:12px;color:var(--gold);margin-left:2px}
 .ft{border-collapse:collapse;width:100%;max-width:560px;font-size:15px}.ft td{padding:8px 4px;border-bottom:1px solid var(--line)}.ft td:nth-child(2),.ft td:nth-child(3){text-align:right;font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;white-space:nowrap}.ft td:nth-child(3){width:80px;color:var(--mute)}.ft tr.tot td{font-weight:700;border-top:2px solid var(--gold);color:var(--ink)}.ft tr.tot td:first-child{color:var(--gold)}.ft tr.sub td{color:var(--mute);font-size:13px;border-bottom:0}
 .sh{font:700 11px Inter,-apple-system,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:2px 0 4px}.mg{font-style:normal;color:var(--mute);font-size:12px;margin-left:8px;font-family:Inter,-apple-system,system-ui,sans-serif}
+.lbg{display:flex;flex-wrap:wrap;gap:12px 16px;margin-bottom:14px}.lbg label{display:flex;flex-direction:column;gap:5px;font:700 10.5px Inter,-apple-system,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}.lbg label.w{flex:1 1 100%}.lbg label.ck{flex-direction:row;align-items:center;gap:8px;font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink)}.lbg input.lb,.lbg select.lb{background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 9px;font:500 14px Inter,-apple-system,system-ui,sans-serif;text-transform:none;letter-spacing:0}.lbg input[type=checkbox]{width:18px;height:18px;accent-color:var(--gold)}
+.lbr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:4px 0 6px}.lbv{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:9px 12px}.lbv small{display:block;font:700 10.5px Inter,-apple-system,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}.lbv b{display:block;margin-top:3px;font:600 20px "JetBrains Mono",ui-monospace,Menlo,monospace}.lbv.gd b{color:var(--gold)}.btn[disabled]{opacity:.45;cursor:default}
 .big{font:700 34px/1.05 Inter,-apple-system,system-ui,sans-serif;color:var(--gold)}
 .lg{font-size:20px;font-weight:600}
 .mu{color:var(--mute);font-size:13px}
@@ -165,7 +167,58 @@ function fuelV(){const fu=O.fuel||{},taxiOut=fu.taxi?fu.taxi[1]:null,std=hm(O.st
  <div class="mbg"><div class="cd" id="f-proj"><h3>Projected landing fuel</h3><div class="big" style="color:${proj!=null&&proj<min?'var(--bad)':'var(--gold)'}">${proj==null?'—':proj.toFixed(1)+' t'}</div><div class="mu" style="margin-top:4px">${E(how)}</div><div class="mu">Alternate + final reserve ${min.toFixed(1)} t${proj!=null?' · margin '+(proj-min).toFixed(1)+' t':''}</div></div>
  <div class="cd" id="f-time"><h3>Flight time</h3><div class="kv"><span>Trip time</span><span>${fu.trip?fh(fu.trip[1]):'—'}</span></div><div class="kv"><span>Taxi out (plan)</span><span>${taxiOut!=null?fh(taxiOut):'—'}</span></div><div class="kv"><span>Block time (plan)</span><span>${sOB&&sIB?fh((sIB-sOB)/6e4):'—'}</span></div><div class="kv"><span>Block time (actual)</span><span>${act('ob')&&act('ib')?fh((act('ib')-act('ob'))/6e4):'—'}</span></div></div></div></div>
  </div>`;
- bindIn($('#vFuel'),fuelV)}
+ $('#vFuel').insertAdjacentHTML('beforeend',logCard());bindIn($('#vFuel'),fuelV);logBind()}
+
+// ---------- Logbook entry (EASA FCL.050 columns; kept on this device, collected later by the Logbook screen) ----------
+const RAD=Math.PI/180;
+function sunEl(ms,la,lo){const d=ms/864e5+2440587.5-2451545,g=(357.529+0.98560028*d)*RAD,q=280.459+0.98564736*d,L=(q+1.915*Math.sin(g)+0.02*Math.sin(2*g))*RAD,e=(23.439-3.6e-7*d)*RAD,
+ ra=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L)),dec=Math.asin(Math.sin(e)*Math.sin(L)),gm=((18.697374558+24.06570982441908*d)%24+24)%24,H=(gm*15+lo)*RAD-ra;
+ return Math.asin(Math.sin(la*RAD)*Math.sin(dec)+Math.cos(la*RAD)*Math.cos(dec)*Math.cos(H))/RAD}
+const isNight=(ms,la,lo)=>sunEl(ms,la,lo)<-6;   // night = end of evening to start of morning civil twilight (sun 6° below the horizon)
+const LBK='mb_logbook',LKEY=(F.no||'')+'_'+(F.date||'');
+function lbAll(){try{return JSON.parse(localStorage.getItem(LBK)||'{}')}catch(e){return{}}}
+function lbSave(o){const a=lbAll();a[LKEY]=o;try{localStorage.setItem(LBK,JSON.stringify(a));return true}catch(e){return false}}
+function aptPos(c){const a=(typeof D!=='undefined'&&D.apts||[]).find(x=>x.c===c);return a?[a.la,a.lo]:null}
+function lbCalc(L){const P=(typeof D!=='undefined'&&D.prof)||[];if(!P.length)return null;
+ const d=(L.date||F.date||'').split('-').map(Number);if(d.length!==3)return null;const day0=Date.UTC(d[0],d[1]-1,d[2]);
+ const ob=hm(L.ob),ib=hm(L.ib);if(ob==null||ib==null)return null;const t0=day0+ob*6e4;let t1=day0+ib*6e4;if(t1<=t0)t1+=864e5;const B=(t1-t0)/6e4;
+ const trip=P[P.length-1].t,tx=(O.fuel&&O.fuel.taxi&&O.fuel.taxi[1])||20,std=hm(O.std),sta=hm(O.sta),plan=std!=null&&sta!=null?(sta-std+1440)%1440:trip+tx+5,txi=Math.max(3,plan-tx-trip);
+ let A=B-tx-txi;if(A<B*0.6){A=B*0.9}const tOut=(B-A)*tx/(tx+txi);
+ const dep=aptPos(L.from)||[P[0].la,P[0].lo],arr=aptPos(L.to)||[P[P.length-1].la,P[P.length-1].lo];
+ const pos=m=>{if(m<=tOut)return dep;if(m>=tOut+A)return arr;const e=(m-tOut)*trip/A;let i=1;while(i<P.length-1&&P[i].t<e)i++;const a=P[i-1],b=P[i],f=b.t>a.t?(e-a.t)/(b.t-a.t):0;return[a.la+(b.la-a.la)*f,a.lo+(b.lo-a.lo)*f]};
+ let night=0;for(let m=0;m<B;m++){const q=pos(m+.5);if(isNight(t0+(m+.5)*6e4,q[0],q[1]))night++}
+ const toN=isNight(t0+tOut*6e4,dep[0],dep[1]),ldN=isNight(t0+(tOut+A)*6e4,arr[0],arr[1]);
+ const fn=L.fn||'PIC';
+ return{block:B,night,day:B-night,ifr:B,mp:B,pic:fn==='PIC'?B:0,picus:fn==='PICUS'?B:0,cop:fn==='Co-pilot'?B:0,ins:fn==='Instructor'?B:0,
+  toD:L.to_me&&!toN?1:0,toN:L.to_me&&toN?1:0,ldD:L.ld_me&&!ldN?1:0,ldN:L.ld_me&&ldN?1:0,tOff:t0,tOn:t1}}
+function lbCur(){const a=lbAll();const L=a[LKEY]||{};return Object.assign({date:F.date||'',from:F.from||'',to:F.to||'',ob:ST.ob||'',ib:ST.ib||'',type:F.ac||'A380',reg:'',fn:'PIC',pic:'Self',crew:'',to_me:true,ld_me:true,rmk:''},L.in||{})}
+function logCard(){const L=lbCur(),c=lbCalc(L),a=lbAll()[LKEY];
+ const inp=(k,ph,w,extra)=>`<input class="lb" data-l="${k}" value="${E(L[k]||'')}" placeholder="${ph}" style="width:${w}" ${extra||''}>`;
+ const cell=(l,v,cls)=>`<div class="lbv ${cls||''}"><small>${l}</small><b>${v}</b></div>`;
+ return `<div class="cd" id="f-log" style="margin-top:12px"><h3>Logbook entry</h3>
+ <div class="lbg">
+  <label>Date${inp('date','yyyy-mm-dd','130px','type="date"')}</label>
+  <label>From${inp('from','ICAO','80px','maxlength="4"')}</label>
+  <label>To${inp('to','ICAO','80px','maxlength="4"')}</label>
+  <label>Off block (Z)${inp('ob','hhmm','80px','maxlength="4" inputmode="numeric"')}</label>
+  <label>On block (Z)${inp('ib','hhmm','80px','maxlength="4" inputmode="numeric"')}</label>
+  <label>Aircraft type${inp('type','A380','90px')}</label>
+  <label>Registration${inp('reg','optional','110px')}</label>
+  <label>Function<select class="lb" data-l="fn">${['PIC','Co-pilot','PICUS','Instructor'].map(o=>`<option${L.fn===o?' selected':''}>${o}</option>`).join('')}</select></label>
+  <label>Name of PIC${inp('pic','Self','150px')}</label>
+  <label class="w">Crew (names, comma separated)${inp('crew','e.g. F/O J. Smith, S/O A. Khan','100%')}</label>
+  <label class="ck"><input type="checkbox" class="lb" data-l="to_me" ${L.to_me?'checked':''}> Take-off by me</label>
+  <label class="ck"><input type="checkbox" class="lb" data-l="ld_me" ${L.ld_me?'checked':''}> Landing by me</label>
+  <label class="w">Remarks${inp('rmk','e.g. Cat II approach, NH DARD route','100%')}</label>
+ </div>
+ ${c?`<div class="lbr">${cell('Block time',fh(c.block),'gd')}${cell('Night',fh(c.night))}${cell('Day',fh(c.day))}${cell('IFR',fh(c.ifr))}${cell('Multi-pilot',fh(c.mp))}${cell(L.fn==='Co-pilot'?'Co-pilot':L.fn==='PICUS'?'PICUS':L.fn==='Instructor'?'Instructor':'PIC',fh(c.block))}${cell('Take-offs D / N',c.toD+' / '+c.toN)}${cell('Landings D / N',c.ldD+' / '+c.ldN)}</div>`
+   :`<div class="mu" style="margin:10px 0">Enter off-block and on-block times to work out block, night and day time.</div>`}
+ <div class="btns" style="align-items:center"><button class="btn gd" id="lbSave" ${c?'':'disabled'}>${a?'Update logbook':'Save to logbook'}</button><span class="mu">${a?'Saved '+new Date(a.saved).toUTCString().slice(5,22)+'Z · ':''}Night from civil twilight along the flown route (estimated from the planned track). Kept on this device.</span></div></div>`}
+function logBind(){const root=$('#f-log');if(!root)return;
+ root.querySelectorAll('.lb').forEach(x=>x.onchange=()=>{const a=lbAll();const L=lbCur();const k=x.dataset.l;L[k]=x.type==='checkbox'?x.checked:x.value.trim().toUpperCase&&['from','to'].includes(k)?x.value.trim().toUpperCase():x.value.trim();
+  a[LKEY]=Object.assign(a[LKEY]||{},{in:L});try{localStorage.setItem(LBK,JSON.stringify(a))}catch(e){}fuelV()});
+ const b=$('#lbSave');if(b)b.onclick=()=>{const L=lbCur(),c=lbCalc(L);if(!c)return;if(lbSave({in:L,calc:c,flight:F.no,saved:Date.now()})){b.textContent='Saved ✓';setTimeout(fuelV,700)}else alert('Could not save on this device.')}}
+
 // ---------- NavLog ----------
 function navV(){const xf=+C.xf||0,t0=tTO(),now=Date.now(),fv=k=>ST[k]!=null&&ST[k]!==''?+ST[k]:null;
  const pos=((C.dard&&C.dard.v&&C.dard.v.pos)||[]).map(p=>({dp:1,n:p.n,t:p.t,p:p.p}));
