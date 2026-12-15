@@ -120,7 +120,7 @@ const lvls=[...new Set(NAV.map(r=>r.fl).filter(x=>/^\d+$/.test(x)))];
 $('#mbFs').innerHTML=`<span class="fn">${E(F.no)}</span><span class="chip">${E(F.ac||'A380')}</span><span class="mono">${E(F.from)} ${E(F.to_z||'')}Z → ${E(F.to)} ${E(F.ldg_z||'')}Z</span>${O.ofp?`<span class="chip">OFP ${E(O.ofp)}</span>`:''}`;
 const tick=()=>{const n=Date.now(),t=tTO(),l=ldgPlan();let s=fz(n)+'Z';if(t&&n>=t&&l&&n<=l)s+=' · EET '+fh((n-t)/6e4);else if(t&&n<t)s+=' · T/O in '+fh((t-n)/6e4);else if(l&&n>l)s+=' · landed';$('#mbCk').textContent=s};tick();setInterval(tick,30000);
 // ---------- Dashboard ----------
-const VC={NO:'var(--ok)',POSSIBLE:'var(--warn)',YES:'var(--bad)'};
+const VC={'NO IMPACT':'var(--ok)',WATCH:'var(--warn)',ACTION:'var(--bad)',NO:'var(--ok)',POSSIBLE:'var(--warn)',YES:'var(--bad)'};
 function dash(){const vs=[...document.querySelectorAll('.verd .vc')].map(v=>{const b=v.querySelector('b').textContent.split('·');return{l:b[0].trim(),v:(b[1]||'').trim(),t:v.textContent.replace(v.querySelector('b').textContent,'').trim()}});
  const n=Date.now(),t=tTO(),l=ldgPlan();let st='';if(t&&n<t)st='Takeoff in '+fh((t-n)/6e4);else if(t&&l&&n<=l)st='Airborne · lands in '+fh((l-n)/6e4);else if(l)st='Flown · '+new Date(day).toUTCString().slice(5,16);
  const ch=(C.dard&&C.dard.charts)||[];const fu=O.fuel||{},wt=DSH.wt||{};
