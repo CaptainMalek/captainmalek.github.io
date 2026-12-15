@@ -234,6 +234,8 @@ document.querySelectorAll('#mbRail button').forEach(b=>b.onclick=()=>{const r=b.
  if(subFor===r){closeSub();return}
  go(r);openSub(r)});
 document.querySelectorAll('#mbTabs button').forEach(b=>b.onclick=()=>go(b.dataset.v));
-let v0='dash';try{v0=sessionStorage.getItem('mb_view')||'dash'}catch(e){}const hv=(location.hash||'').slice(1)||new URLSearchParams(location.search).get('view')||'';if(['dash','map','fuel','nav','brief'].includes(hv))v0=hv;go(v0);
+let v0='dash';const hv=(location.hash||'').slice(1)||new URLSearchParams(location.search).get('view')||'';
+// a link may ask for one screen once (view= or #); clear it so a reload always opens the Dashboard
+try{const q=new URLSearchParams(location.search);if(q.has('view')||location.hash){q.delete('view');history.replaceState(null,'',location.pathname+'?'+q.toString())}}catch(e){}if(['dash','map','fuel','nav','brief'].includes(hv))v0=hv;go(v0);
 })();
 </script>
