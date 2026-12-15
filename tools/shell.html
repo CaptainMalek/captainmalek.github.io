@@ -127,7 +127,7 @@ function dash(){const vs=[...document.querySelectorAll('.verd .vc')].map(v=>{con
  $('#vDash').innerHTML=`<div class="mbg g2">
  <div class="cd" id="d-flight"><h3>This flight</h3><div class="mu">${E(st)}</div><div class="big" style="margin-top:6px">${E(F.no)}</div><div class="lg">${E(F.fromN||F.from)} → ${E(F.toN||F.to)}</div>
   <div class="mu mono" style="margin-top:4px">${E(F.from)} → ${E(F.to)} · ${E(F.ac||'A380')} · Takeoff ${E(F.to_z)}Z · Landing ~${E(F.ldg_z)}Z${F.alt?' · Alternate '+E(F.alt):''}</div>
-  <div class="btns"><button class="btn gd" data-go="map">Map</button><button class="btn" data-go="brief">Briefing</button><button class="btn" data-go="nav">NavLog</button><button class="btn" data-go="fuel">Times &amp; fuel</button></div></div>
+</div>
  <div class="cd" id="d-risk"><h3>Overall risk</h3><div class="big" style="color:${DSH.overall==='HIGH'?'var(--bad)':DSH.overall==='LOW'?'var(--ok)':'var(--warn)'}">${E(DSH.overall||'—')}</div><div class="mu" style="margin-top:6px">${E(DSH.peak||'')}</div>
   <div class="ar">${(DSH.areas||[]).map(a=>`<div><span>${E(a[0])}</span><span class="rk ${E(a[1])}">${E(a[1])}</span></div>`).join('')}</div></div></div>
  <div class="mbg g4" id="d-verd" style="margin-top:12px">${vs.map(v=>`<div class="cd vd" role="button" title="Open in the briefing" data-sec="${({Departure:'s4','En route':'s6',Arrival:'s5',Alternate:'s5'})[v.l]||'swx'}" style="--c:${VC[v.v]||'var(--warn)'};cursor:pointer"><b>${E(v.l)}</b><i>${E(v.v)}</i><span>${E(v.t)}</span></div>`).join('')}</div>
