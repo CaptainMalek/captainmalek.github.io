@@ -167,7 +167,7 @@ function lsGet(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch
 function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 (function(){const s=document.createElement('style');s.textContent=`
 #dvb.on,#repb.on,#dardb.on{background:#0a84ff;color:#fff;border-color:#0a84ff}
-:root[data-theme=dark] body{filter:brightness(.82)}
+/* night dimming removed: a filter on body breaks the fixed side menu; the navy theme is already dark */
 :root[data-theme=dark] mark{background:#5a1a1a;color:#ffb3b3}
 :root[data-theme=dark] .zb button{background:#0e1c28;color:#cfe3f2}
 #plbar b.ah{color:var(--ok)}#plbar b.bh{color:var(--warn)}
