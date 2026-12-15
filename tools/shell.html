@@ -53,6 +53,29 @@ input.en{width:64px;background:var(--card2);color:var(--ink);border:1px dashed v
 input.en:focus{outline:2px solid var(--gold);border-style:solid}
 .pos{color:var(--ok)}.neg{color:var(--bad)}
 .kv{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}.kv:last-child{border:0}.kv span:last-child{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+#mbRail,#mbSub{display:none}
+@media(min-width:900px){
+ body{padding-left:76px!important;padding-bottom:0!important}
+ #mbTabs{display:none}
+ #mbRail{display:flex;flex-direction:column;align-items:center;gap:4px;position:fixed;left:0;top:0;bottom:0;width:76px;z-index:70;background:light-dark(#0f1b3d,#081029);padding:max(10px,env(safe-area-inset-top)) 0 12px;border-right:1px solid var(--line)}
+ #mbRail .lg0{display:block;margin:2px 0 12px}#mbRail .lg0 img{width:40px;height:40px;border-radius:10px;display:block}
+ #mbRail button{width:62px;border:0;background:none;color:#97a3c2;border-radius:12px;padding:8px 0 6px;display:flex;flex-direction:column;align-items:center;gap:3px;font:500 10.5px Inter,-apple-system,system-ui,sans-serif;cursor:pointer;line-height:1.15;text-align:center}
+ #mbRail button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+ #mbRail button:hover{color:#e8ecf5;background:rgba(255,255,255,.05)}
+ #mbRail button[aria-selected=true]{color:#0b1430;background:#e2b74a;box-shadow:0 0 0 3px rgba(226,183,74,.25)}
+ #mbRail .sp{flex:1}
+ #mbTop .br{display:none}
+ #mbSub{display:block;position:fixed;left:76px;top:0;bottom:0;height:auto;max-height:none!important;margin:0;width:250px;z-index:65;background:var(--card);border-right:1px solid var(--line);box-shadow:8px 0 24px rgba(0,0,0,.25);padding:max(14px,env(safe-area-inset-top)) 10px 14px;transform:translateX(-110%);transition:transform .18s ease;overflow:auto}
+ #mbSub.open{transform:none}
+ #mbSub .hd{display:flex;align-items:center;justify-content:space-between;padding:4px 8px 10px}
+ #mbSub .hd b{font:600 11px Inter,-apple-system,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+ #mbSub .hd button{background:none;border:0;color:var(--mute);font-size:22px;cursor:pointer;line-height:1}
+ #mbSub a{display:block;padding:10px 12px;border-radius:10px;color:var(--ink);text-decoration:none;font:500 15px Inter,-apple-system,system-ui,sans-serif;cursor:pointer}
+ #mbSub a:hover{background:var(--card2)}#mbSub a.on{background:color-mix(in srgb,var(--gold) 18%,transparent);color:var(--gold)}
+ #mbSub hr{border:0;border-top:1px solid var(--line);margin:8px 6px}
+ #mbSub .gl{font:600 11px Inter,-apple-system,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);padding:8px 12px 4px}
+ #mbScrim{position:fixed;inset:0;z-index:64;display:none}#mbScrim.on{display:block}
+}
 </style>
 <div id="mbTop" class="keep">
  <a class="br" href="index.html"><img src="icon-192.png" alt=""><div><div class="wm"><b>m</b>Brief</div><div class="by">by Captain Malek</div></div></a>
@@ -60,6 +83,7 @@ input.en:focus{outline:2px solid var(--gold);border-style:solid}
  <span class="ck" id="mbCk"></span>
  <button id="mbTh" title="Day / night">☾</button>
 </div>
+<nav id="mbRail" class="keep"><a class="lg0" href="index.html" title="Flights"><img src="icon-192.png" alt="mBrief"></a><button data-r="flights"><svg viewBox="0 0 24 24"><path d="M3 11 21 3l-6 18-3-8z"/></svg>Flights</button><button data-r="dash"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</button><button data-r="brief"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg>Briefing</button><button data-r="map"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Map</button><button data-r="fuel"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 13V9M12 2v3"/></svg>Times &amp; fuel</button><button data-r="nav"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>NavLog</button><span class="sp"></span><button data-r="theme"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>Day / night</button></nav><div id="mbSub" class="keep"></div><div id="mbScrim" class="keep"></div>
 <section class="mbv keep" id="vDash"></section>
 <section class="mbv keep" id="vFuel"></section>
 <section class="mbv keep" id="vNav"></section>
@@ -98,16 +122,16 @@ function dash(){const vs=[...document.querySelectorAll('.verd .vc')].map(v=>{con
  const n=Date.now(),t=tTO(),l=ldgPlan();let st='';if(t&&n<t)st='Takeoff in '+fh((t-n)/6e4);else if(t&&l&&n<=l)st='Airborne · lands in '+fh((l-n)/6e4);else if(l)st='Flown · '+new Date(day).toUTCString().slice(5,16);
  const ch=(C.dard&&C.dard.charts)||[];const fu=O.fuel||{},wt=DSH.wt||{};
  $('#vDash').innerHTML=`<div class="mbg g2">
- <div class="cd"><h3>This flight</h3><div class="mu">${E(st)}</div><div class="big" style="margin-top:6px">${E(F.no)}</div><div class="lg">${E(F.fromN||F.from)} → ${E(F.toN||F.to)}</div>
+ <div class="cd" id="d-flight"><h3>This flight</h3><div class="mu">${E(st)}</div><div class="big" style="margin-top:6px">${E(F.no)}</div><div class="lg">${E(F.fromN||F.from)} → ${E(F.toN||F.to)}</div>
   <div class="mu mono" style="margin-top:4px">${E(F.from)} → ${E(F.to)} · ${E(F.ac||'A380')} · Takeoff ${E(F.to_z)}Z · Landing ~${E(F.ldg_z)}Z${F.alt?' · Alternate '+E(F.alt):''}</div>
   <div class="btns"><button class="btn gd" data-go="map">Map</button><button class="btn" data-go="brief">Briefing</button><button class="btn" data-go="nav">NavLog</button><button class="btn" data-go="fuel">Times &amp; fuel</button></div></div>
- <div class="cd"><h3>Overall risk</h3><div class="big" style="color:${DSH.overall==='HIGH'?'var(--bad)':DSH.overall==='LOW'?'var(--ok)':'var(--warn)'}">${E(DSH.overall||'—')}</div><div class="mu" style="margin-top:6px">${E(DSH.peak||'')}</div>
+ <div class="cd" id="d-risk"><h3>Overall risk</h3><div class="big" style="color:${DSH.overall==='HIGH'?'var(--bad)':DSH.overall==='LOW'?'var(--ok)':'var(--warn)'}">${E(DSH.overall||'—')}</div><div class="mu" style="margin-top:6px">${E(DSH.peak||'')}</div>
   <div class="ar">${(DSH.areas||[]).map(a=>`<div><span>${E(a[0])}</span><span class="rk ${E(a[1])}">${E(a[1])}</span></div>`).join('')}</div></div></div>
- <div class="mbg g4" style="margin-top:12px">${vs.map(v=>`<div class="cd vd" style="--c:${VC[v.v]||'var(--warn)'}"><b>${E(v.l)}</b><i>${E(v.v)}</i><span>${E(v.t)}</span></div>`).join('')}</div>
+ <div class="mbg g4" id="d-verd" style="margin-top:12px">${vs.map(v=>`<div class="cd vd" style="--c:${VC[v.v]||'var(--warn)'}"><b>${E(v.l)}</b><i>${E(v.v)}</i><span>${E(v.t)}</span></div>`).join('')}</div>
  <div class="mbg g2" style="margin-top:12px">
- <div class="cd"><h3>Risk items</h3>${(DSH.items||[]).map(i=>`<div class="it"><span><span class="rk ${E(i[0])}">${E(i[0])}</span></span><div><b>${E(i[1])}</b><p>${E(i[2])}</p></div></div>`).join('')}</div>
- <div class="mbg">${ch.length?`<div class="cd"><h3>NH DARD charts · Rev ${E(C.dard.rev||'')}</h3>${ch.map(c=>`<div class="kv"><span>p.${c.p} · ${E(c.c)}</span><span>${fh(c.t0)}–${fh(c.t1)}</span></div>`).join('')}<div class="btns"><button class="btn" data-go="map" data-tab="escape">Escape routes on the map</button></div></div>`:''}
- <div class="cd"><h3>Fuel and weights</h3>${fu.tof?`<div class="kv"><span>Takeoff fuel</span><span>${fu.tof[0].toFixed(1)} t</span></div>`:''}${fu.trip?`<div class="kv"><span>Trip</span><span>${fu.trip[0].toFixed(1)} t · ${fh(fu.trip[1])}</span></div>`:''}${fu.extra?`<div class="kv"><span>Extra</span><span>${fu.extra[0].toFixed(1)} t</span></div>`:''}${wt.etow?`<div class="kv"><span>TOW / MTOW</span><span>${wt.etow} / ${wt.mtow} t</span></div><div class="kv"><span>LW / MLW</span><span>${wt.elwt} / ${wt.mlwt} t</span></div>`:''}</div></div></div>`;
+ <div class="cd" id="d-items"><h3>Risk items</h3>${(DSH.items||[]).map(i=>`<div class="it"><span><span class="rk ${E(i[0])}">${E(i[0])}</span></span><div><b>${E(i[1])}</b><p>${E(i[2])}</p></div></div>`).join('')}</div>
+ <div class="mbg">${ch.length?`<div class="cd" id="d-dard"><h3>NH DARD charts · Rev ${E(C.dard.rev||'')}</h3>${ch.map(c=>`<div class="kv"><span>p.${c.p} · ${E(c.c)}</span><span>${fh(c.t0)}–${fh(c.t1)}</span></div>`).join('')}<div class="btns"><button class="btn" data-go="map" data-tab="escape">Escape routes on the map</button></div></div>`:''}
+ <div class="cd" id="d-fuel"><h3>Fuel and weights</h3>${fu.tof?`<div class="kv"><span>Takeoff fuel</span><span>${fu.tof[0].toFixed(1)} t</span></div>`:''}${fu.trip?`<div class="kv"><span>Trip</span><span>${fu.trip[0].toFixed(1)} t · ${fh(fu.trip[1])}</span></div>`:''}${fu.extra?`<div class="kv"><span>Extra</span><span>${fu.extra[0].toFixed(1)} t</span></div>`:''}${wt.etow?`<div class="kv"><span>TOW / MTOW</span><span>${wt.etow} / ${wt.mtow} t</span></div><div class="kv"><span>LW / MLW</span><span>${wt.elwt} / ${wt.mlwt} t</span></div>`:''}</div></div></div>`;
  bindGo($('#vDash'))}
 // ---------- Times & fuel ----------
 const planLdgFob=()=>{const last=NAV.length?NAV[NAV.length-1].r:null;return last==null?null:last+(+C.xf||0)};
@@ -120,12 +144,12 @@ function fuelV(){const fu=O.fuel||{},taxiOut=fu.taxi?fu.taxi[1]:null,std=hm(O.st
  let proj=planLdgFob(),how='Planned: REMF at destination + contingency and extra';
  if(lastNav){const i=NAV.indexOf(lastNav);proj=planLdgFob()+(fv('n'+i)-(lastNav.r+(+C.xf||0)));how='From your last NavLog fuel at '+lastNav.n}else if(d1!=null){proj=planLdgFob()+d1;how='From your actual takeoff fuel'}
  const min=(+C.altf||0)+(+C.frf||0);
- $('#vFuel').innerHTML=`<div class="mbg g2"><div class="cd" style="padding:0"><table class="mt"><thead><tr><th></th><th>Scheduled</th><th>Actual</th><th></th><th>Planned fuel</th><th>Fuel on board</th><th></th></tr></thead><tbody>
+ $('#vFuel').innerHTML=`<div class="mbg g2"><div class="cd" id="f-times" style="padding:0"><table class="mt"><thead><tr><th></th><th>Scheduled</th><th>Actual</th><th></th><th>Planned fuel</th><th>Fuel on board</th><th></th></tr></thead><tbody>
  ${rows.map(r=>{const a=act(r[1]),df=a&&r[2]?(a-r[2])/6e4:null,f=fv(r[4]),fd=f!=null&&r[3]!=null?f-r[3]:null;return `<tr><td class="w">${r[0]}</td><td>${fz(r[2])}</td><td><input class="en" inputmode="numeric" maxlength="4" data-k="${r[1]}" value="${E(ST[r[1]]||'')}" placeholder="hhmm"></td><td class="${df>0?'neg':'pos'}">${df==null?'':(df>0?'+':'')+fh(df)}</td><td>${r[3]==null?'—':r[3].toFixed(1)}</td><td><input class="en" inputmode="decimal" data-k="${r[4]}" value="${E(ST[r[4]]||'')}" placeholder="t"></td><td class="${fd<0?'neg':'pos'}">${fd==null?'':(fd>0?'+':'')+fd.toFixed(1)}</td></tr>`}).join('')}
  </tbody></table><div class="mu" style="padding:10px 12px">Times Z · fuel in tonnes · tap a dashed box to enter. Entries stay on this iPad only.</div></div>
- <div class="mbg"><div class="cd"><h3>Projected landing fuel</h3><div class="big" style="color:${proj!=null&&proj<min?'var(--bad)':'var(--gold)'}">${proj==null?'—':proj.toFixed(1)+' t'}</div><div class="mu" style="margin-top:4px">${E(how)}</div><div class="mu">Alternate + final reserve ${min.toFixed(1)} t${proj!=null?' · margin '+(proj-min).toFixed(1)+' t':''}</div></div>
- <div class="cd"><h3>Flight time</h3><div class="kv"><span>Trip time</span><span>${fu.trip?fh(fu.trip[1]):'—'}</span></div><div class="kv"><span>Taxi out (plan)</span><span>${taxiOut!=null?fh(taxiOut):'—'}</span></div><div class="kv"><span>Block time (plan)</span><span>${sOB&&sIB?fh((sIB-sOB)/6e4):'—'}</span></div><div class="kv"><span>Block time (actual)</span><span>${act('ob')&&act('ib')?fh((act('ib')-act('ob'))/6e4):'—'}</span></div></div></div></div>
- <div class="cd" style="margin-top:12px"><h3>OFP fuel</h3><div class="mbg g3">${[['Trip','trip'],['Contingency','cont'],['Alternate','altn'],['Final reserve','frsv'],['Extra','extra'],['Takeoff fuel','tof'],['Taxi','taxi'],['Ramp fuel','ramp']].filter(x=>fu[x[1]]).map(x=>`<div class="kv"><span>${x[0]}</span><span>${fu[x[1]][0].toFixed(1)} t${fu[x[1]][1]!=null&&x[1]!=='ramp'?' · '+fh(fu[x[1]][1]):''}</span></div>`).join('')}</div>
+ <div class="mbg"><div class="cd" id="f-proj"><h3>Projected landing fuel</h3><div class="big" style="color:${proj!=null&&proj<min?'var(--bad)':'var(--gold)'}">${proj==null?'—':proj.toFixed(1)+' t'}</div><div class="mu" style="margin-top:4px">${E(how)}</div><div class="mu">Alternate + final reserve ${min.toFixed(1)} t${proj!=null?' · margin '+(proj-min).toFixed(1)+' t':''}</div></div>
+ <div class="cd" id="f-time"><h3>Flight time</h3><div class="kv"><span>Trip time</span><span>${fu.trip?fh(fu.trip[1]):'—'}</span></div><div class="kv"><span>Taxi out (plan)</span><span>${taxiOut!=null?fh(taxiOut):'—'}</span></div><div class="kv"><span>Block time (plan)</span><span>${sOB&&sIB?fh((sIB-sOB)/6e4):'—'}</span></div><div class="kv"><span>Block time (actual)</span><span>${act('ob')&&act('ib')?fh((act('ib')-act('ob'))/6e4):'—'}</span></div></div></div></div>
+ <div class="cd" id="f-ofp" style="margin-top:12px"><h3>OFP fuel</h3><div class="mbg g3">${[['Trip','trip'],['Contingency','cont'],['Alternate','altn'],['Final reserve','frsv'],['Extra','extra'],['Takeoff fuel','tof'],['Taxi','taxi'],['Ramp fuel','ramp']].filter(x=>fu[x[1]]).map(x=>`<div class="kv"><span>${x[0]}</span><span>${fu[x[1]][0].toFixed(1)} t${fu[x[1]][1]!=null&&x[1]!=='ramp'?' · '+fh(fu[x[1]][1]):''}</span></div>`).join('')}</div>
  <div class="mu" style="margin-top:8px">The OFP REMF column leaves out contingency and extra (${(+C.xf||0).toFixed(1)} t): planned fuel on board = REMF + ${(+C.xf||0).toFixed(1)} t.</div></div>`;
  bindIn($('#vFuel'),fuelV)}
 // ---------- NavLog ----------
@@ -144,9 +168,9 @@ function navV(){const xf=+C.xf||0,t0=tTO(),now=Date.now(),fv=k=>ST[k]!=null&&ST[
  <div class="cd"><h3>Next waypoint</h3><div class="lg">${nxr?E(nxr.n)+' · '+fz(t0+nxr.t*6e4)+'Z':'—'}</div><div class="mu">${nxr?'in '+fh((t0+nxr.t*6e4-now)/6e4):(t0&&now<t0?'Before takeoff':'Flight complete')}</div></div>
  <div class="cd"><h3>Highest MORA next 60 min</h3><div class="lg">${rem.length?(Math.max(...rem)*100).toLocaleString('en')+' ft':'—'}</div><div class="mu">Route max ${(Math.max(0,...NAV.map(r=>r.m||0))*100).toLocaleString('en')} ft</div></div></div>
  <div class="tw"><table class="mt"><thead><tr><th>Waypoint</th><th>Airway</th><th>FL</th><th>EET</th><th>ETA</th><th>ATA</th><th>REMF</th><th>Plan FOB</th><th>FOB</th><th>Diff</th><th>Wind</th><th>MORA</th></tr></thead><tbody>
- ${rows.map(r=>{if(r.dp)return `<tr class="dp"><td class="w">◆ ${E(r.n)}</td><td colspan="2">DARD p.${r.p}</td><td>${fh(r.t)}</td><td>${fz(t0&&t0+r.t*6e4)}</td><td colspan="7">Decision position: escape routes on the map (Escape tab)</td></tr>`;
+ ${rows.map(r=>{if(r.dp)return `<tr class="dp" id="nd-${E(r.n)}"><td class="w">◆ ${E(r.n)}</td><td colspan="2">DARD p.${r.p}</td><td>${fh(r.t)}</td><td>${fz(t0&&t0+r.t*6e4)}</td><td colspan="7">Decision position: escape routes on the map (Escape tab)</td></tr>`;
   const i=r.i,pf=r.r+xf,f=fv('n'+i),df=f!=null?f-pf:null,a=ata(i),eta=t0&&t0+r.t*6e4,cls=[i===nx?'nx':'',nx!=null&&i<nx&&!a?'past':'',/^TO[CD]$/.test(r.n)?'tc':''].join(' ');
-  return (r.fir?`<tr class="fir"><td colspan="12">${E(r.fir)}</td></tr>`:'')+`<tr class="${cls}"><td class="w">${i===nx?'▶ ':''}${E(r.n)}</td><td>${E(r.aw)}</td><td>${E(fl(r.fl))}</td><td>${fh(r.t)}</td><td>${fz(eta)}</td><td><input class="en" inputmode="numeric" maxlength="4" data-k="a${i}" value="${E(ST['a'+i]||'')}" placeholder="hhmm"></td><td>${r.r.toFixed(1)}</td><td>${pf.toFixed(1)}</td><td><input class="en" inputmode="decimal" data-k="n${i}" value="${E(ST['n'+i]||'')}" placeholder="t"></td><td class="${df<0?'neg':'pos'}">${df==null?'':(df>0?'+':'')+df.toFixed(1)}</td><td>${E(r.w)}</td><td>${r.m==null?'':r.m}</td></tr>`}).join('')}
+  return (r.fir?`<tr class="fir" id="nf-${i}"><td colspan="12">${E(r.fir)}</td></tr>`:'')+`<tr class="${cls}"><td class="w">${i===nx?'▶ ':''}${E(r.n)}</td><td>${E(r.aw)}</td><td>${E(fl(r.fl))}</td><td>${fh(r.t)}</td><td>${fz(eta)}</td><td><input class="en" inputmode="numeric" maxlength="4" data-k="a${i}" value="${E(ST['a'+i]||'')}" placeholder="hhmm"></td><td>${r.r.toFixed(1)}</td><td>${pf.toFixed(1)}</td><td><input class="en" inputmode="decimal" data-k="n${i}" value="${E(ST['n'+i]||'')}" placeholder="t"></td><td class="${df<0?'neg':'pos'}">${df==null?'':(df>0?'+':'')+df.toFixed(1)}</td><td>${E(r.w)}</td><td>${r.m==null?'':r.m}</td></tr>`}).join('')}
  </tbody></table></div><div class="mu" style="margin-top:8px">ETA from ${toAct()?'your actual':'the planned'} takeoff ${fz(t0)}Z. Plan FOB = REMF + ${xf.toFixed(1)} t (contingency and extra). Entries stay on this iPad only.</div>`;
  bindIn($('#vNav'),navV);const nr=$('#vNav tr.nx');if(nr&&!navV.did){navV.did=1;setTimeout(()=>nr.scrollIntoView({block:'center'}),50)}}
 function bindIn(root,re){root.querySelectorAll('input.en').forEach(x=>x.onchange=()=>{const v=x.value.trim().replace(',','.');if(v)ST[x.dataset.k]=v;else delete ST[x.dataset.k];save();re()})}
@@ -154,9 +178,39 @@ function bindGo(root){root.querySelectorAll('[data-go]').forEach(b=>b.onclick=()
 // ---------- tabs ----------
 const BR=R.dataset.map?'flight.html?f='+encodeURIComponent(R.dataset.map)+'&v=brief':null;
 function go(v){if(v==='brief'){if(BR&&R.dataset.brief)location.href=BR;else alert('No briefing saved for this flight.');return}
- document.body.dataset.view=v;document.querySelectorAll('#mbTabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
+ document.body.dataset.view=v;document.querySelectorAll('#mbTabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('#mbRail button').forEach(b=>b.setAttribute('aria-selected',b.dataset.r===v));
  if(v==='dash')dash();if(v==='fuel')fuelV();if(v==='nav')navV();
  try{sessionStorage.setItem('mb_view',v)}catch(e){}window.scrollTo(0,0);if(v==='map'){window.dispatchEvent(new Event('resize'));setTimeout(()=>window.scrollTo(0,0),80)}}
+
+// ---------- left rail + collapsible sub-menus (wide screens) ----------
+const SUB=$('#mbSub'),SCR=$('#mbScrim');let subFor=null;
+const SUBS={
+ dash:()=>[['This flight','#d-flight'],['Overall risk','#d-risk'],['Weather verdicts','#d-verd'],['Risk items','#d-items'],(C.dard&&C.dard.charts||[]).length?['NH DARD charts','#d-dard']:null,['Fuel and weights','#d-fuel']],
+ brief:()=>[['Open the briefing','b:'],0,['Weather verdicts','b:swx'],['1 · Executive summary','b:s1'],['2 · Route, fuel, weights','b:s2'],['3 · CDL and MEL','b:s3'],['4 · Departure weather','b:s4'],['5 · Arrival weather','b:s5'],['6 · En-route weather','b:s6'],['6a · Company rules','b:s6a'],['7 · Diversion ladder','b:s7'],['8 · NOTAMs','b:s8'],['9 · Alternates','b:s9'],['11 · Appendix','b:s11']],
+ map:()=>[['Nearest fields','t:near'],['Field weather','t:field'],['NOTAMs','t:notam'],C.dard||C.dps&&C.dps.length?['Escape','t:escape']:null],
+ fuel:()=>[['Times','#f-times'],['Projected landing fuel','#f-proj'],['Flight time','#f-time'],['OFP fuel','#f-ofp']],
+ nav:()=>{const o=[['Next waypoint','nx'],['Top of the list','#vNav']];const f=NAV.map((r,i)=>r.fir?[r.fir.replace(/\s*FIR.*$/i,'').replace(/\/.*$/,'')+' FIR',`#nf-${i}`]:null).filter(Boolean);const p=((C.dard&&C.dard.v&&C.dard.v.pos)||[]).map(x=>['◆ '+x.n+' · '+fh(x.t),'#nd-'+x.n]);
+   return o.concat(f.length?[0,['g','FIR boundaries']].concat(f):[]).concat(p.length?[0,['g','DARD decision points']].concat(p):[])}};
+const TTL={dash:'Dashboard',brief:'Briefing',map:'Map',fuel:'Times & fuel',nav:'NavLog'};
+function closeSub(){SUB.classList.remove('open');SCR.classList.remove('on');subFor=null}
+function openSub(v){const it=(SUBS[v]?SUBS[v]():[]);if(!it.length){closeSub();return}subFor=v;
+ SUB.innerHTML=`<div class="hd"><b>${E(TTL[v])}</b><button title="Close" aria-label="Close">‹</button></div>`+it.map(x=>x===0?'<hr>':!x?'':x[0]==='g'?`<div class="gl">${E(x[1])}</div>`:`<a data-to="${E(x[1])}">${E(x[0])}</a>`).join('');
+ SUB.querySelector('.hd button').onclick=closeSub;
+ SUB.querySelectorAll('a[data-to]').forEach(a=>a.onclick=()=>subGo(v,a.dataset.to));
+ SUB.classList.add('open');SCR.classList.add('on')}
+function subGo(v,to){closeSub();
+ if(to.startsWith('b:')){if(BR&&R.dataset.brief)location.href=BR+(to.length>2?'#'+to.slice(2):'');else alert('No briefing saved for this flight.');return}
+ if(document.body.dataset.view!==v)go(v);
+ setTimeout(()=>{if(to.startsWith('t:')){const t=document.querySelector('[role=tab][data-t="'+to.slice(2)+'"]');if(t)t.click();return}
+  if(to==='nx'){const r=$('#vNav tr.nx');if(r)r.scrollIntoView({block:'center',behavior:'smooth'});else alert('No next waypoint: the flight is not airborne now.');return}
+  if(to==='#vNav'){const w=$('#vNav .tw');if(w)w.scrollTo({top:0,behavior:'smooth'});window.scrollTo({top:0,behavior:'smooth'});return}
+  const el=document.querySelector(to);if(el)el.scrollIntoView({block:'start',behavior:'smooth'})},60)}
+SCR.onclick=closeSub;document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSub()});
+document.querySelectorAll('#mbRail button').forEach(b=>b.onclick=()=>{const r=b.dataset.r;
+ if(r==='flights'){location.href='index.html';return}
+ if(r==='theme'){thb.click();return}
+ if(subFor===r){closeSub();return}
+ if(r!=='brief')go(r);openSub(r)});
 document.querySelectorAll('#mbTabs button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 let v0='dash';try{v0=sessionStorage.getItem('mb_view')||'dash'}catch(e){}const hv=(location.hash||'').slice(1);if(['dash','map','fuel','nav'].includes(hv))v0=hv;if(v0==='brief')v0='dash';go(v0);
 })();

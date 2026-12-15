@@ -81,7 +81,7 @@ table{display:block;overflow-x:auto;max-width:100%}div[style*="page-break"]{heig
     h=h.replace('<head>','<head>'+css,1) if '<head>' in h else css+h
     bar='<div class="fmbar"><a href="index.html">\u2039 Flights</a><a id="tomap" href="index.html">Back to flight</a><button id="pdfb">Share / save PDF</button></div>'
     h=re.sub(r'(<body[^>]*>)',lambda m:m.group(1)+bar,h,count=1)
-    js='''<script src="crypto.js"></script><script>(function(){var d=document.documentElement.dataset;if(d.map)document.getElementById('tomap').href='flight.html?f='+d.map;
+    js='''<script src="crypto.js"></script><script>(function(){document.querySelectorAll('h2').forEach(function(h){var m=/^(\\d+a?)\\./.exec(h.textContent.trim());h.id=m?'s'+m[1]:(/weather/i.test(h.textContent)&&!h.id?'swx':h.id)});var hs=(location.hash||'').slice(1);if(hs){var t=document.getElementById(hs);if(t)setTimeout(function(){t.scrollIntoView()},60)}})();(function(){var d=document.documentElement.dataset;if(d.map)document.getElementById('tomap').href='flight.html?f='+d.map;
 var b=document.getElementById('pdfb');if(!d.pdf){b.hidden=true;return}
 b.onclick=async function(){b.textContent='Preparing\u2026';try{var k=await FM.key();var buf=await FM.raw(k,(await FM.getJ(d.pdf)).body);var f=new File([buf],d.pdfname||'Briefing.pdf',{type:'application/pdf'});
 if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]})}else{location.href=URL.createObjectURL(f)}}catch(e){if(e&&e.name!=='AbortError')alert('Could not open the PDF: '+(e.message||e))}b.textContent='Share / save PDF'}})();</script>'''
