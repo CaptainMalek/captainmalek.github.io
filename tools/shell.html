@@ -130,12 +130,12 @@ function dash(){const vs=[...document.querySelectorAll('.verd .vc')].map(v=>{con
   <div class="btns"><button class="btn gd" data-go="map">Map</button><button class="btn" data-go="brief">Briefing</button><button class="btn" data-go="nav">NavLog</button><button class="btn" data-go="fuel">Times &amp; fuel</button></div></div>
  <div class="cd" id="d-risk"><h3>Overall risk</h3><div class="big" style="color:${DSH.overall==='HIGH'?'var(--bad)':DSH.overall==='LOW'?'var(--ok)':'var(--warn)'}">${E(DSH.overall||'—')}</div><div class="mu" style="margin-top:6px">${E(DSH.peak||'')}</div>
   <div class="ar">${(DSH.areas||[]).map(a=>`<div><span>${E(a[0])}</span><span class="rk ${E(a[1])}">${E(a[1])}</span></div>`).join('')}</div></div></div>
- <div class="mbg g4" id="d-verd" style="margin-top:12px">${vs.map(v=>`<div class="cd vd" style="--c:${VC[v.v]||'var(--warn)'}"><b>${E(v.l)}</b><i>${E(v.v)}</i><span>${E(v.t)}</span></div>`).join('')}</div>
+ <div class="mbg g4" id="d-verd" style="margin-top:12px">${vs.map(v=>`<div class="cd vd" role="button" title="Open in the briefing" data-sec="${({Departure:'s4','En route':'s6',Arrival:'s5',Alternate:'s5'})[v.l]||'swx'}" style="--c:${VC[v.v]||'var(--warn)'};cursor:pointer"><b>${E(v.l)}</b><i>${E(v.v)}</i><span>${E(v.t)}</span></div>`).join('')}</div>
  <div class="mbg g2" style="margin-top:12px">
  <div class="cd" id="d-items"><h3>Risk items</h3>${(DSH.items||[]).map(i=>`<div class="it"><span><span class="rk ${E(i[0])}">${E(i[0])}</span></span><div><b>${E(i[1])}</b><p>${E(i[2])}</p></div></div>`).join('')}</div>
  <div class="mbg">${ch.length?`<div class="cd" id="d-dard"><h3>NH DARD charts · Rev ${E(C.dard.rev||'')}</h3>${ch.map(c=>`<div class="kv"><span>p.${c.p} · ${E(c.c)}</span><span>${fh(c.t0)}–${fh(c.t1)}</span></div>`).join('')}<div class="btns"><button class="btn" data-go="map" data-tab="escape">Escape routes on the map</button></div></div>`:''}
  <div class="cd" id="d-fuel"><h3>Fuel and weights</h3>${fu.tof?`<div class="kv"><span>Takeoff fuel</span><span>${fu.tof[0].toFixed(1)} t</span></div>`:''}${fu.trip?`<div class="kv"><span>Trip</span><span>${fu.trip[0].toFixed(1)} t · ${fh(fu.trip[1])}</span></div>`:''}${fu.extra?`<div class="kv"><span>Extra</span><span>${fu.extra[0].toFixed(1)} t</span></div>`:''}${wt.etow?`<div class="kv"><span>TOW / MTOW</span><span>${wt.etow} / ${wt.mtow} t</span></div><div class="kv"><span>LW / MLW</span><span>${wt.elwt} / ${wt.mlwt} t</span></div>`:''}</div></div></div>`;
- bindGo($('#vDash'))}
+ bindGo($('#vDash'));$('#vDash').querySelectorAll('.vd[data-sec]').forEach(c=>c.onclick=()=>{go('brief');briefV(c.dataset.sec)})}
 // ---------- Times & fuel ----------
 const planLdgFob=()=>{const last=NAV.length?NAV[NAV.length-1].r:null;return last==null?null:last+(+C.xf||0)};
 function fuelV(){const fu=O.fuel||{},taxiOut=fu.taxi?fu.taxi[1]:null,std=hm(O.std),sta=hm(O.sta);
