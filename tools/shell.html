@@ -232,6 +232,6 @@ document.querySelectorAll('#mbRail button').forEach(b=>b.onclick=()=>{const r=b.
  if(subFor===r){closeSub();return}
  go(r);openSub(r)});
 document.querySelectorAll('#mbTabs button').forEach(b=>b.onclick=()=>go(b.dataset.v));
-let v0='dash';try{v0=sessionStorage.getItem('mb_view')||'dash'}catch(e){}const hv=(location.hash||'').slice(1);if(['dash','map','fuel','nav','brief'].includes(hv))v0=hv;go(v0);
+let v0='dash';try{v0=sessionStorage.getItem('mb_view')||'dash'}catch(e){}const hv=(location.hash||'').slice(1)||new URLSearchParams(location.search).get('view')||'';if(['dash','map','fuel','nav','brief'].includes(hv))v0=hv;go(v0);
 })();
 </script>
