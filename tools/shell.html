@@ -29,6 +29,7 @@ body[data-view]:not([data-view=map])>:not(.keep):not(script):not(style){display:
 @media(max-width:860px){.g2,.g3{grid-template-columns:1fr}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .cd{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
 .cd h3{margin:0 0 12px;font:800 13.5px Inter,-apple-system,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}.tiles div{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.tiles small{display:block;font:700 11px Inter,-apple-system,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}.tiles b{display:block;margin-top:4px;font:600 22px "JetBrains Mono",ui-monospace,Menlo,monospace;color:var(--ink)}.tiles sup{font-size:12px;color:var(--gold);margin-left:2px}
 .big{font:700 34px/1.05 Inter,-apple-system,system-ui,sans-serif;color:var(--gold)}
 .lg{font-size:20px;font-weight:600}
 .mu{color:var(--mute);font-size:13px}
@@ -126,7 +127,8 @@ function dash(){const vs=[...document.querySelectorAll('.verd .vc')].map(v=>{con
  const ch=(C.dard&&C.dard.charts)||[];const fu=O.fuel||{},wt=DSH.wt||{};
  $('#vDash').innerHTML=`<div class="mbg g2">
  <div class="cd" id="d-flight"><h3>This flight</h3><div class="mu">${E(st)}</div><div class="big" style="margin-top:6px">${E(F.no)}</div><div class="lg">${E(F.fromN||F.from)} → ${E(F.toN||F.to)}</div>
-  <div class="mu mono" style="margin-top:4px">${E(F.from)} → ${E(F.to)} · ${E(F.ac||'A380')} · Takeoff ${E(F.to_z)}Z · Landing ~${E(F.ldg_z)}Z${F.alt?' · Alternate '+E(F.alt):''}</div>
+  <div class="mu mono" style="margin-top:4px">${E(F.from)} → ${E(F.to)} · ${E(F.ac||'A380')} · Takeoff ${E(F.to_z)}Z · Landing ~${E(F.ldg_z)}Z${F.alt?' · Alternate '+E(F.alt):''}</div>${(()=>{const a=hm(O.std),b=hm(O.sta);if(a==null&&b==null)return '';const bl=a!=null&&b!=null?(b-a+1440)%1440:null;const nd=a!=null&&b!=null&&b<a;
+  return `<div class="tiles"><div><small>Departure (STD)</small><b>${E(O.std||'—')}Z</b></div><div><small>Arrival (STA)</small><b>${E(O.sta||'—')}Z${nd?'<sup>+1</sup>':''}</b></div><div><small>Block time</small><b>${bl==null?'—':fh(bl)}</b></div></div>`})()}
 </div>
  <div class="cd" id="d-risk"><h3>Overall risk</h3><div class="big" style="color:${DSH.overall==='HIGH'?'var(--bad)':DSH.overall==='LOW'?'var(--ok)':'var(--warn)'}">${E(DSH.overall||'—')}</div><div class="mu" style="margin-top:6px">${E(DSH.peak||'')}</div>
   <div class="ar">${(DSH.areas||[]).map(a=>`<div><span>${E(a[0])}</span><span class="rk ${E(a[1])}">${E(a[1])}</span></div>`).join('')}</div></div></div>
