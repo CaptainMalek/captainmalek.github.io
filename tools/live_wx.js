@@ -296,10 +296,10 @@ function moraBar(){if(MW.length<3)return;let b=$('#morab');if(!b){$('.ctl').inse
  let p=`M0 ${H-4}`,prev=0;MW.forEach(w=>{p+=`L${X(prev).toFixed(1)} ${Y(w.m).toFixed(1)}L${X(w.t).toFixed(1)} ${Y(w.m).toFixed(1)}`;prev=w.t});p+=`L${W} ${H-4}Z`;
  const ahead=MW.filter(w=>w.t>T&&w.t<=T+60),top=ahead.reduce((a,w)=>!a||w.m>a.m?w:a,null),now=moraAt(T);
  b.innerHTML=`<b>MORA</b> (OFP navlog, per leg): now <b>${now!=null?(now*100).toLocaleString()+' ft':'?'}</b>${top?` · next 60 min max <b style="color:${top.m>=100?'var(--bad)':'inherit'}">${(top.m*100).toLocaleString()} ft</b> (to ${esc(top.n)}, EET ${fmt(top.t)})`:''}
- <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><line x1="0" x2="${W}" y1="${Y(100)}" y2="${Y(100)}" stroke="var(--bad)" stroke-dasharray="4 3" stroke-width="1" vector-effect="non-scaling-stroke"/>
+ <div style="position:relative"><span style="position:absolute;left:6px;top:${(Y(100)/H*100).toFixed(1)}%;transform:translateY(calc(-100% - 3px));font:600 11px Inter,-apple-system,system-ui,sans-serif;color:var(--bad);background:color-mix(in srgb,var(--card) 75%,transparent);padding:0 4px;border-radius:4px;line-height:1.3;pointer-events:none">10,000 ft</span><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><line x1="0" x2="${W}" y1="${Y(100)}" y2="${Y(100)}" stroke="var(--bad)" stroke-dasharray="4 3" stroke-width="1" vector-effect="non-scaling-stroke"/>
  <path d="${p}" fill="color-mix(in srgb,var(--route) 22%,transparent)" stroke="var(--route)" stroke-width="1.2" vector-effect="non-scaling-stroke"/>
  <line x1="${X(T)}" x2="${X(T)}" y1="0" y2="${H}" stroke="var(--ink)" stroke-width="2" vector-effect="non-scaling-stroke"/>
- <text x="4" y="${Y(100)-3}" font-size="10" fill="var(--bad)">10,000 ft</text></svg>`}
+</svg></div>`}
 
 // ---- 3. Fuel log ----
 const FLK='fm_fuel_'+(document.documentElement.dataset.fdate||'')+'_'+D.TO;

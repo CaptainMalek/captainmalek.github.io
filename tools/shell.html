@@ -24,7 +24,7 @@ body>header{display:none!important}
 body[data-view=dash] #vDash,body[data-view=fuel] #vFuel,body[data-view=nav] #vNav,body[data-view=brief] #vBrief{display:block}
 #vBrief{max-width:none;padding:0}#vBrief .bt{display:flex;align-items:center;gap:10px;padding:8px max(2vw,12px);border-bottom:1px solid var(--line);background:var(--card)}#vBrief .bt .sp{flex:1}#vBrief .bt .btn{padding:6px 12px;font-size:13px}
 #bFr{display:block;width:100%;border:0;background:#fff}
-body[data-view]:not([data-view=map])>:not(.keep):not(script):not(style){display:none!important}
+body[data-view]>:not(.keep):not(script):not(style){display:none!important}
 .mbg{display:grid;gap:12px}.g2{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:860px){.g2,.g3{grid-template-columns:1fr}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .cd{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
@@ -65,26 +65,26 @@ input.en:focus{outline:2px solid var(--gold);border-style:solid}
 .kv{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}.kv:last-child{border:0}.kv span:last-child{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
 /* ---- Map 2: full-screen map test (same map, moved into an overlay layout) ---- */
 #m2{display:none}
-body[data-view=map2]{overflow:hidden}
-body[data-view=map2] #m2{display:block;position:fixed;left:0;right:0;top:var(--m2t,56px);bottom:var(--m2b,0px);z-index:5;background:var(--sea,#0b1d2b)}
-@media(min-width:900px){body[data-view=map2] #m2{left:76px}}
+body[data-view=map]{overflow:hidden}
+body[data-view=map] #m2{display:block;position:fixed;left:0;right:0;top:var(--m2t,56px);bottom:var(--m2b,0px);z-index:5;background:var(--sea,#0b1d2b)}
+@media(min-width:900px){body[data-view=map] #m2{left:76px}}
 #m2Map{position:absolute;inset:0}
 @media(min-width:900px){#m2.dr #m2Map{right:min(380px,40vw)}}
 #m2 .mapw{position:absolute;inset:0;height:auto;min-height:0;border:0;border-radius:0}
 #m2 .zb{right:48px;top:var(--m2th,120px);bottom:var(--m2bh,90px)}
 #m2 .legend{bottom:var(--m2bh,90px)}
 #m2Top{position:absolute;left:12px;top:12px;right:104px;z-index:6;display:flex;flex-direction:column;gap:6px;pointer-events:none}
-@media(min-width:900px){#m2.dr #m2Top,#m2.dr #m2Bot{right:calc(min(380px,40vw) + 104px)}}
+@media(min-width:900px){#m2.dr #m2Top{right:calc(min(380px,40vw) + 104px)}#m2.dr #m2Bot{right:calc(min(380px,40vw) + 12px)}}
 #m2Top>*,#m2Row>*{pointer-events:auto}
 #m2 .read{margin:0!important;padding:0!important;grid-template-columns:repeat(4,minmax(0,1fr))}
-#m2.dr .read{grid-template-columns:repeat(2,minmax(0,1fr))}
+#m2.dr .read{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:899px){#m2 .read{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #m2 .read>div{background:color-mix(in srgb,var(--card) 80%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 #m2:not(.det) .read>div{font-size:0;line-height:0}#m2:not(.det) .read>div>*:not(span:first-child):not(b){display:none!important}#m2:not(.det) .read>div>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}#m2:not(.det) .read>div>b{font-size:18px;line-height:1.3}
 #m2Row{display:flex;gap:6px;flex-wrap:wrap;align-items:flex-start}
 #m2 #dpb{position:static;max-width:none;order:-1}
 .m2c{height:30px;padding:0 12px;border-radius:15px;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 88%,transparent);color:var(--ink);font:600 12.5px Inter,-apple-system,system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
 .m2c i{width:8px;height:8px;border-radius:4px;background:var(--ok,#3ccf8e)}
-#m2Bot{position:absolute;left:12px;right:104px;bottom:12px;z-index:6;background:color-mix(in srgb,var(--card) 90%,transparent);border:1px solid var(--line);border-radius:12px;padding:2px 12px 6px}
+#m2Bot{position:absolute;left:12px;right:12px;bottom:12px;z-index:6;background:color-mix(in srgb,var(--card) 90%,transparent);border:1px solid var(--line);border-radius:12px;padding:2px 12px 6px}
 #m2Bot .ctl{padding:4px 0}
 #m2Bot #morab{margin:0!important;border:0!important;padding:2px 0 0!important;background:none!important}
 #m2 .legend{display:none}
@@ -104,7 +104,7 @@ body[data-view=map2] #m2{display:block;position:fixed;left:0;right:0;top:var(--m
 #m2Dr aside{flex:1;min-height:0;max-height:none!important;border-radius:0;border-width:0;min-width:0}
 #m2St{display:none;position:absolute;top:12px;right:104px;width:min(440px,calc(100% - 90px));max-height:calc(100% - 24px);overflow:auto;z-index:9;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.45);padding:12px 14px}
 #m2.st #m2St{display:block}
-body[data-view=map2]>#firTip:not([hidden]){display:block!important}
+body[data-view=map]>#firTip:not([hidden]){display:block!important}
 #m2St .hd{display:flex;align-items:center;margin-bottom:6px}#m2St .hd b{font:800 11px Inter,system-ui,sans-serif;letter-spacing:.11em;color:var(--gold,#e2b74a)}
 #m2St .hd button{margin-left:auto;border:0;background:none;color:var(--mute);font-size:16px;cursor:pointer}
 #m2St #lwbar{margin:0!important;border:0;padding:0;background:none}#m2St footer{font-size:12px;color:var(--mute);margin-top:10px;padding:8px 0 0;border-top:1px solid var(--line)}
@@ -139,7 +139,7 @@ body[data-view=map2]>#firTip:not([hidden]){display:block!important}
  <span class="ck" id="mbCk"></span>
  <button id="mbTh" title="Day / night">☾</button>
 </div>
-<nav id="mbRail" class="keep"><a class="lg0" href="index.html" title="Home"><img src="icon-192.png" alt="mBrief"></a><button data-r="flights" title="All flights"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><span class="rdiv"></span><button data-r="dash"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</button><button data-r="map"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Map</button><button data-r="map2" title="Map 2 (full-screen test)"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/><path d="M2 2h3M2 2v3M22 22h-3M22 22v-3"/></svg>Map 2</button><button data-r="nav"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>NavLog</button><button data-r="fuel"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 13V9M12 2v3"/></svg>Times &amp; fuel</button><button data-r="brief"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg>Briefing</button><span class="rdiv"></span><button data-r="logbook" title="Logbook"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg>Logbook</button><span class="sp"></span><button data-r="theme"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>Day / night</button></nav><div id="mbSub" class="keep"></div><div id="m2" class="keep" aria-label="Map, full screen"><div id="m2Map"></div><div id="m2Top"><div id="m2Row"><button id="m2Det" class="m2c" type="button">Show details ▾</button><button id="m2Lv" class="m2c" type="button"><i></i>Live data · layers ▾</button></div></div><div id="m2Bot"><div id="m2Key"><span>Dot = OM-C category:</span><span><i style="background:#e2b74a"></i>D destination</span><span><i style="background:#4d9fff"></i>A1 alternate</span><span><i style="background:#36c2c2"></i>A2 fuel &amp; go</span><span><i style="background:#ef5f6c"></i>CA critical</span><span><i style="background:#b07cff"></i>EA emergency</span><span>◌ excluded</span><span style="margin-left:auto">weather under the code: <b style="color:var(--ok)">WX OK</b> · <b style="color:var(--warn)">WX CAUTION</b> · <b style="color:var(--bad)">WX ADVERSE</b> · <b style="color:var(--none)">WX NO TAF</b></span></div></div><button id="m2H" type="button" aria-label="Show the side panel"><b>‹</b><span>FLIGHT INFO</span></button><div id="m2Dr"><div id="m2DrT">FLIGHT INFO</div></div><div id="m2St" role="dialog" aria-label="Live data and layers"><div class="hd"><b>LIVE DATA &amp; LAYERS</b><button id="m2Sx" type="button" aria-label="Close">✕</button></div><div id="m2Sb"></div></div></div><div id="mbScrim" class="keep"></div>
+<nav id="mbRail" class="keep"><a class="lg0" href="index.html" title="Home"><img src="icon-192.png" alt="mBrief"></a><button data-r="flights" title="All flights"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><span class="rdiv"></span><button data-r="dash"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</button><button data-r="map"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Map</button><button data-r="nav"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>NavLog</button><button data-r="fuel"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 13V9M12 2v3"/></svg>Times &amp; fuel</button><button data-r="brief"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg>Briefing</button><span class="rdiv"></span><button data-r="logbook" title="Logbook"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg>Logbook</button><span class="sp"></span><button data-r="theme"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>Day / night</button></nav><div id="mbSub" class="keep"></div><div id="m2" class="keep" aria-label="Map, full screen"><div id="m2Map"></div><div id="m2Top"><div id="m2Row"><button id="m2Det" class="m2c" type="button">Show details ▾</button><button id="m2Lv" class="m2c" type="button"><i></i>Live data · layers ▾</button></div></div><div id="m2Bot"><div id="m2Key"><span>Dot = OM-C category:</span><span><i style="background:#e2b74a"></i>D destination</span><span><i style="background:#4d9fff"></i>A1 alternate</span><span><i style="background:#36c2c2"></i>A2 fuel &amp; go</span><span><i style="background:#ef5f6c"></i>CA critical</span><span><i style="background:#b07cff"></i>EA emergency</span><span>◌ excluded</span><span style="margin-left:auto">weather under the code: <b style="color:var(--ok)">WX OK</b> · <b style="color:var(--warn)">WX CAUTION</b> · <b style="color:var(--bad)">WX ADVERSE</b> · <b style="color:var(--none)">WX NO TAF</b></span></div></div><button id="m2H" type="button" aria-label="Show the side panel"><b>‹</b><span>FLIGHT INFO</span></button><div id="m2Dr"><div id="m2DrT">FLIGHT INFO</div></div><div id="m2St" role="dialog" aria-label="Live data and layers"><div class="hd"><b>LIVE DATA &amp; LAYERS</b><button id="m2Sx" type="button" aria-label="Close">✕</button></div><div id="m2Sb"></div></div></div><div id="mbScrim" class="keep"></div>
 <section class="mbv keep" id="vDash"></section>
 <section class="mbv keep" id="vFuel"></section>
 <section class="mbv keep" id="vNav"></section>
@@ -197,7 +197,7 @@ function dash(){const vs=[...document.querySelectorAll('.verd .vc')].map(v=>{con
   <div class="cd" id="d-ofp"><h3>Planned fuel · OFP</h3><table class="ft" style="max-width:none">${[['Trip','trip'],['Contingency','cont'],['Alternate','altn'],['Final reserve','frsv'],['Extra','extra'],['Takeoff fuel','tof',1],['Taxi','taxi'],['Ramp fuel','ramp',1]].filter(x=>fu[x[1]]).map(x=>`<tr class="${x[2]?'tot':''}"><td>${x[0]}</td><td>${fu[x[1]][0].toFixed(1)} t</td><td>${fu[x[1]][1]!=null&&x[1]!=='ramp'&&x[1]!=='tof'?fh(fu[x[1]][1]):''}</td></tr>`).join('')}${(()=>{const l=planLdgFob(),m=(+C.altf||0)+(+C.frf||0);return l==null?'':`<tr class="tot"><td>Landing fuel at ${E(F.to||'destination')}</td><td>${l.toFixed(1)} t</td><td></td></tr><tr class="sub"><td>Alternate + final reserve</td><td>${m.toFixed(1)} t</td><td>+${(l-m).toFixed(1)}</td></tr>`})()}</table>
    <div class="mu" style="margin-top:10px">The OFP REMF column leaves out contingency and extra (${(+C.xf||0).toFixed(1)} t): planned fuel on board = REMF + ${(+C.xf||0).toFixed(1)} t.</div></div>
  </div>`;
- bindGo($('#vDash'));$('#vDash').querySelectorAll('.vd[data-sec]').forEach(c=>c.onclick=()=>{go('brief');briefV(c.dataset.sec)});$('#vDash').querySelectorAll('.it.tap').forEach(c=>c.onclick=()=>{const t=c.dataset.to;if(t.startsWith('map:')){go('map');setTimeout(()=>{const b=document.querySelector('[role=tab][data-t="'+t.slice(4)+'"]');if(b)b.click()},120)}else if(t.startsWith('b:')){go('brief');briefV(t.slice(2))}else go(t)})}
+ bindGo($('#vDash'));$('#vDash').querySelectorAll('.vd[data-sec]').forEach(c=>c.onclick=()=>{go('brief');briefV(c.dataset.sec)});$('#vDash').querySelectorAll('.it.tap').forEach(c=>c.onclick=()=>{const t=c.dataset.to;if(t.startsWith('map:')){go('map');m2s.dr=true;m2save();m2cls();setTimeout(()=>{const b=document.querySelector('[role=tab][data-t="'+t.slice(4)+'"]');if(b)b.click()},120)}else if(t.startsWith('b:')){go('brief');briefV(t.slice(2))}else go(t)})}
 // ---------- Times & fuel ----------
 const planLdgFob=()=>{const last=NAV.length?NAV[NAV.length-1].r:null;return last==null?null:last+(+C.xf||0)};
 // planned on-block fuel = off-block fuel (actual, else OFP ramp) − (trip + taxi), trip + taxi rounded up to 0.1 t
@@ -344,10 +344,11 @@ M2.addEventListener('pointerup',e=>{if(!m2pd||Math.hypot(e.clientX-m2pd[0],e.cli
 // the quickest-field line is made by the map after each move: keep it in the Map 2 row
 setInterval(()=>{if(!m2on)return;const d=$('#dpb');if(d&&!d.closest('#m2Row')){$('#m2Row').prepend(d);m2size()}},700);
 function go(v){
- if(v!=='map2')m2Leave();
+ if(v==='map2')v='map';   // old links to the test view
+ if(v!=='map')m2Leave();
  document.body.dataset.view=v;document.querySelectorAll('#mbTabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('#mbRail button').forEach(b=>b.setAttribute('aria-selected',b.dataset.r===v));
  if(v==='dash')dash();if(v==='fuel')fuelV();if(v==='nav')navV();if(v==='brief')briefV();
- try{sessionStorage.setItem('mb_view',v)}catch(e){}window.scrollTo(0,0);if(v==='map'){window.dispatchEvent(new Event('resize'));setTimeout(()=>window.scrollTo(0,0),80)}if(v==='map2')m2Enter()}
+ try{sessionStorage.setItem('mb_view',v)}catch(e){}window.scrollTo(0,0);if(v==='map'){window.dispatchEvent(new Event('resize'));setTimeout(()=>window.scrollTo(0,0),80)}if(v==='map')m2Enter()}
 
 
 // ---------- Briefing (shown inside the flight page) ----------

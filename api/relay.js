@@ -160,7 +160,9 @@ async function sat(q, res) {
     const l0 = Math.max(b[0], z0), l1 = Math.min(b[2], z1); if (l1 <= l0) return;
     const c0 = Math.round((l0 - b[0]) / dx), c1 = Math.round((l1 - b[0]) / dx), pw = c1 - c0; if (pw < 2) return;
     let im, cm = null; try { [im, cm] = await Promise.all([satPart(src, [b[0] + c0 * dx, b[1], b[0] + c1 * dx, b[3]], pw, h), src.startsWith('gibs:') ? cmap(src.slice(5)) : null]); } catch (e) { errs.push(String(e.message || e)); return; }
-    used.push(src.split(':').slice(-2).join(':') + (cm ? '(scaled)' : '')); sizes.push([src.split(':')[1], pw, h, im.width, im.height]);
+    used.push(src.split(':').slice(-2).join(':') + (cm ? '(scaled)' : ''));
+    if (q.debug === '2' && cm) { const h2 = {}; for (let i = 0; i < im.width * im.height; i++) { if (!im.data[i*4+3]) continue; const k = im.data[i*4] + ',' + im.data[i*4+1] + ',' + im.data[i*4+2]; h2[k] = (h2[k] || 0) + 1; }
+      sizes.push(Object.entries(h2).sort((a, b) => b[1] - a[1]).slice(0, 40).map(([k, n]) => { const [r, g, bb] = k.split(',').map(Number); return k + ' x' + n + ' -> ' + cmT(cm, r, g, bb).toFixed(1); })); } sizes.push([src.split(':')[1], pw, h, im.width, im.height]);
     const grey = src.startsWith('eumgrey:'), cosM = Math.cos(72 * Math.PI / 180);
     for (let y = 0; y < h; y++) {
       const la = b[3] - (y + .5) * dy, cl = Math.cos(la * Math.PI / 180);
