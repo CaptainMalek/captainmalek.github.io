@@ -136,7 +136,8 @@ async function cmap(layer) {
 }
 function cmT(m, R, G, B) {
   const k = (R << 16) | (G << 8) | B; let T = m.get(k); if (T !== undefined) return T;
-  let best = 1e9; for (const [a, b, c, t] of m.list) { const d = (a - R) ** 2 + (b - G) ** 2 + (c - B) ** 2; if (d < best) { best = d; T = t; } }
+  const grey = R === G && G === B;   // grey = warm (no cold top): never match it to the white/grey of the coldest end
+  let best = 1e9; for (const [a, b, c, t] of m.list) { if (grey && t < -40) continue; const d = (a - R) ** 2 + (b - G) ** 2 + (c - B) ** 2; if (d < best) { best = d; T = t; } }
   m.set(k, T); return T;
 }
 async function satPart(src, b, w, h) {
