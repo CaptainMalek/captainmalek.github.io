@@ -92,7 +92,10 @@ body[data-view=map] #m2{display:block;position:fixed;left:0;right:0;top:var(--m2
 /* Map 2: airport dots in their OM-C category colour (the weather word is written under the code) */
 #m2 .pin[data-k=D]{fill:#e2b74a}#m2 .pin[data-k=A1]{fill:#4d9fff}#m2 .pin[data-k=A2]{fill:#36c2c2}#m2 .pin[data-k=CA]{fill:#ef5f6c}#m2 .pin[data-k=EA]{fill:#b07cff}#m2 .pin.x{fill:none!important}
 #m2Key{display:flex;flex-wrap:wrap;gap:4px 12px;font:600 11.5px Inter,system-ui,sans-serif;color:var(--mute);padding:4px 0 2px}#m2Key i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
-#m2Bot .gpsbar{margin:6px 0 2px}
+#m2Bars{display:none;position:absolute;top:calc(var(--m2th,120px) - 8px);right:104px;width:min(520px,calc(100% - 120px));max-height:calc(100% - var(--m2th,120px) - var(--m2bh,90px));overflow:auto;z-index:9;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.45);padding:10px 34px 10px 12px}
+#m2.bx #m2Bars{display:block}#m2Bars>.gpsbar{display:none!important;margin:0!important;border:0!important;background:none!important;padding:2px 0!important}#m2Bars>.gpsbar.on{display:block!important}
+#m2Bx{position:absolute;top:6px;right:8px;border:0;background:none;color:var(--mute);font-size:16px;cursor:pointer}
+.m2c.on{border-color:var(--gold,#e2b74a);color:var(--gold,#e2b74a)}
 #m2H{position:absolute;right:0;top:calc(50% - 85px);z-index:8;width:36px;height:170px;border-radius:12px 0 0 12px;border:0;background:var(--gold,#e2b74a);color:#0b1430;box-shadow:-3px 0 14px rgba(0,0,0,.35);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:0}
 #m2H b{font-size:18px;line-height:1}#m2H span{writing-mode:vertical-rl;white-space:nowrap;font:800 13px Inter,system-ui,sans-serif;letter-spacing:.12em;color:#0b1430}
 #m2.dr #m2H{right:min(380px,85vw)}
@@ -102,7 +105,7 @@ body[data-view=map] #m2{display:block;position:fixed;left:0;right:0;top:var(--m2
 #m2.dr #m2Dr{display:flex;flex-direction:column;background:var(--card);border-left:1px solid var(--line)}
 #m2DrT{flex:none;padding:16px 16px 8px;border-bottom:1px solid var(--line);font:800 18px Inter,-apple-system,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--gold,#e2b74a)}
 #m2Dr aside{flex:1;min-height:0;max-height:none!important;border-radius:0;border-width:0;min-width:0}
-#m2St{display:none;position:absolute;top:12px;right:104px;width:min(440px,calc(100% - 90px));max-height:calc(100% - 24px);overflow:auto;z-index:9;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.45);padding:12px 14px}
+#m2St{display:none;position:absolute;top:calc(var(--m2th,120px) - 8px);right:104px;width:min(440px,calc(100% - 90px));max-height:calc(100% - var(--m2th,120px) - var(--m2bh,90px));overflow:auto;z-index:9;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.45);padding:12px 14px}
 #m2.st #m2St{display:block}
 body[data-view=map]>#firTip:not([hidden]){display:block!important}
 #m2St .hd{display:flex;align-items:center;margin-bottom:6px}#m2St .hd b{font:800 11px Inter,system-ui,sans-serif;letter-spacing:.11em;color:var(--gold,#e2b74a)}
@@ -139,7 +142,7 @@ body[data-view=map]>#firTip:not([hidden]){display:block!important}
  <span class="ck" id="mbCk"></span>
  <button id="mbTh" title="Day / night">☾</button>
 </div>
-<nav id="mbRail" class="keep"><a class="lg0" href="index.html" title="Home"><img src="icon-192.png" alt="mBrief"></a><button data-r="flights" title="All flights"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><span class="rdiv"></span><button data-r="dash"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</button><button data-r="map"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Map</button><button data-r="nav"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>NavLog</button><button data-r="fuel"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 13V9M12 2v3"/></svg>Times &amp; fuel</button><button data-r="brief"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg>Briefing</button><span class="rdiv"></span><button data-r="logbook" title="Logbook"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg>Logbook</button><span class="sp"></span><button data-r="theme"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>Day / night</button></nav><div id="mbSub" class="keep"></div><div id="m2" class="keep" aria-label="Map, full screen"><div id="m2Map"></div><div id="m2Top"><div id="m2Row"><button id="m2Det" class="m2c" type="button">Show details ▾</button><button id="m2Lv" class="m2c" type="button"><i></i>Live data · layers ▾</button></div></div><div id="m2Bot"><div id="m2Key"><span>Dot = OM-C category:</span><span><i style="background:#e2b74a"></i>D destination</span><span><i style="background:#4d9fff"></i>A1 alternate</span><span><i style="background:#36c2c2"></i>A2 fuel &amp; go</span><span><i style="background:#ef5f6c"></i>CA critical</span><span><i style="background:#b07cff"></i>EA emergency</span><span>◌ excluded</span><span style="margin-left:auto">weather under the code: <b style="color:var(--ok)">WX OK</b> · <b style="color:var(--warn)">WX CAUTION</b> · <b style="color:var(--bad)">WX ADVERSE</b> · <b style="color:var(--none)">WX NO TAF</b></span></div></div><button id="m2H" type="button" aria-label="Show the side panel"><b>‹</b><span>FLIGHT INFO</span></button><div id="m2Dr"><div id="m2DrT">FLIGHT INFO</div></div><div id="m2St" role="dialog" aria-label="Live data and layers"><div class="hd"><b>LIVE DATA &amp; LAYERS</b><button id="m2Sx" type="button" aria-label="Close">✕</button></div><div id="m2Sb"></div></div></div><div id="mbScrim" class="keep"></div>
+<nav id="mbRail" class="keep"><a class="lg0" href="index.html" title="Home"><img src="icon-192.png" alt="mBrief"></a><button data-r="flights" title="All flights"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><span class="rdiv"></span><button data-r="dash"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</button><button data-r="map"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Map</button><button data-r="nav"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>NavLog</button><button data-r="fuel"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 13V9M12 2v3"/></svg>Times &amp; fuel</button><button data-r="brief"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg>Briefing</button><span class="rdiv"></span><button data-r="logbook" title="Logbook"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg>Logbook</button><span class="sp"></span><button data-r="theme"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>Day / night</button></nav><div id="mbSub" class="keep"></div><div id="m2" class="keep" aria-label="Map, full screen"><div id="m2Map"></div><div id="m2Top"><div id="m2Row"><button id="m2Det" class="m2c" type="button">Show details ▾</button><button id="m2Lv" class="m2c" type="button"><i></i>Live data · layers ▾</button><span id="m2Chips" style="display:contents"></span></div></div><div id="m2Bars" role="dialog" aria-label="Map tool settings"><button id="m2Bx" type="button" aria-label="Close">✕</button></div><div id="m2Bot"><div id="m2Key"><span>Dot = OM-C category:</span><span><i style="background:#e2b74a"></i>D destination</span><span><i style="background:#4d9fff"></i>A1 alternate</span><span><i style="background:#36c2c2"></i>A2 fuel &amp; go</span><span><i style="background:#ef5f6c"></i>CA critical</span><span><i style="background:#b07cff"></i>EA emergency</span><span>◌ excluded</span><span style="margin-left:auto">weather under the code: <b style="color:var(--ok)">WX OK</b> · <b style="color:var(--warn)">WX CAUTION</b> · <b style="color:var(--bad)">WX ADVERSE</b> · <b style="color:var(--none)">WX NO TAF</b></span></div></div><button id="m2H" type="button" aria-label="Show the side panel"><b>‹</b><span>FLIGHT INFO</span></button><div id="m2Dr"><div id="m2DrT">FLIGHT INFO</div></div><div id="m2St" role="dialog" aria-label="Live data and layers"><div class="hd"><b>LIVE DATA &amp; LAYERS</b><button id="m2Sx" type="button" aria-label="Close">✕</button></div><div id="m2Sb"></div></div></div><div id="mbScrim" class="keep"></div>
 <section class="mbv keep" id="vDash"></section>
 <section class="mbv keep" id="vFuel"></section>
 <section class="mbv keep" id="vNav"></section>
@@ -320,16 +323,16 @@ function m2mv(el,to,first){if(!el||el.closest('#m2'))return;const c=document.cre
 function m2Enter(){if(m2on)return;m2on=true;
  m2mv($('#read'),$('#m2Top'),true);m2mv($('#mapw'),$('#m2Map'));
  const d=$('#dpb');if(d)$('#m2Row').prepend(d);
- m2mv($('#tfctl'),$('#m2Bot'));m2mv($('#gpsbar'),$('#m2Bot'));m2mv($('.ctl'),$('#m2Bot'));m2mv($('#morab'),$('#m2Bot'));
+ m2mv($('#tfctl'),$('#m2Bars'));m2mv($('#gpsbar'),$('#m2Bars'));m2mv($('#plbar'),$('#m2Bars'));m2mv($('.ctl'),$('#m2Bot'));m2mv($('#morab'),$('#m2Bot'));
  $('#m2Bot').appendChild($('#m2Key'));m2mv(document.querySelector('main aside'),$('#m2Dr'));m2mv($('#lwbar'),$('#m2Sb'));m2mv(document.querySelector('body>footer'),$('#m2Sb'));
  m2cls();window.dispatchEvent(new Event('resize'));setTimeout(m2size,60);setTimeout(m2size,600)}
 function m2Leave(){if(!m2on)return;m2on=false;M2.classList.remove('st');
- const mb=$('#morab'),tf=$('#tfctl'),lw=$('#lwbar'),d=$('#dpb');
+ const mb=$('#morab'),tf=$('#tfctl'),lw=$('#lwbar'),d=$('#dpb'),pl=$('#plbar');M2.classList.remove('bx');
  m2ph.reverse().forEach(([c,el])=>{if(c&&c.parentNode){c.parentNode.insertBefore(el,c);c.remove()}});m2ph=[];
  if(d&&$('#mapw'))$('#mapw').appendChild(d);
  // pieces made while in Map 2 go back next to their neighbours
  const ctl=$('.ctl');if(mb&&mb.closest('#m2')&&ctl)ctl.insertAdjacentElement('afterend',mb);
- const gb=$('#gpsbar');if(tf&&tf.closest('#m2')&&gb)gb.insertAdjacentElement('beforebegin',tf);
+ const gb=$('#gpsbar');if(tf&&tf.closest('#m2')&&gb)gb.insertAdjacentElement('beforebegin',tf);if(pl&&pl.closest('#m2')&&gb)gb.insertAdjacentElement('afterend',pl);
  if(lw&&lw.closest('#m2')){const f=document.querySelector('body>footer');f?f.insertAdjacentElement('beforebegin',lw):document.body.appendChild(lw)}
  window.dispatchEvent(new Event('resize'))}
 $('#m2Det').onclick=()=>{m2s.det=!m2s.det;m2save();m2cls()};
@@ -342,7 +345,18 @@ let m2pd=null;M2.addEventListener('pointerdown',e=>{m2pd=[e.clientX,e.clientY]},
 M2.addEventListener('pointerup',e=>{if(!m2pd||Math.hypot(e.clientX-m2pd[0],e.clientY-m2pd[1])>8)return;const t=document.elementFromPoint(e.clientX,e.clientY);
  if(t&&t.classList&&t.classList.contains('pin')&&t.closest('#m2Map')&&!m2s.dr)setTimeout(()=>{m2s.dr=true;m2save();m2cls()},120)},true);
 // the quickest-field line is made by the map after each move: keep it in the Map 2 row
-setInterval(()=>{if(!m2on)return;const d=$('#dpb');if(d&&!d.closest('#m2Row')){$('#m2Row').prepend(d);m2size()}},700);
+// map tool settings (traffic, clock/GPS position, PIREP): one chip each next to Live data, opening a small pop-up
+let m2bar=null;
+function m2chips(){const bars=[...document.querySelectorAll('#m2Bars>.gpsbar')].filter(b=>!b.hidden&&b.style.display!=='none'&&b.textContent.trim());
+ const nm=b=>b.id==='tfctl'?'Traffic settings':b.id==='plbar'?'PIREP':/clock/i.test(b.textContent)?'Clock position':/gps/i.test(b.textContent)?'GPS position':'Position';
+ const key=bars.map(b=>b.id+':'+nm(b)).join('|')+'#'+m2bar;if(m2chips.k===key)return;m2chips.k=key;
+ if(m2bar&&!bars.some(b=>b.id===m2bar))m2bar=null;
+ $('#m2Chips').innerHTML=bars.map(b=>`<button class="m2c${m2bar===b.id?' on':''}" type="button" data-b="${b.id}">${nm(b)} ${m2bar===b.id?'▴':'▾'}</button>`).join('');
+ document.querySelectorAll('#m2Bars>.gpsbar').forEach(b=>b.classList.toggle('on',b.id===m2bar));M2.classList.toggle('bx',!!m2bar);if(m2bar)M2.classList.remove('st');m2size()}
+$('#m2Chips').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;m2bar=m2bar===b.dataset.b?null:b.dataset.b;m2chips.k='';m2chips()});
+$('#m2Bx').onclick=()=>{m2bar=null;m2chips.k='';m2chips()};
+$('#m2Lv').addEventListener('click',()=>{if(M2.classList.contains('st')){m2bar=null;m2chips.k='';m2chips()}});
+setInterval(()=>{if(!m2on)return;m2chips();const d=$('#dpb');if(d&&!d.closest('#m2Row')){$('#m2Row').prepend(d);m2size()}},700);
 function go(v){
  if(v==='map2')v='map';   // old links to the test view
  if(v!=='map')m2Leave();
