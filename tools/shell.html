@@ -153,9 +153,12 @@ function dash(){const vs=[...document.querySelectorAll('.verd .vc')].map(v=>{con
  bindGo($('#vDash'));$('#vDash').querySelectorAll('.vd[data-sec]').forEach(c=>c.onclick=()=>{go('brief');briefV(c.dataset.sec)});$('#vDash').querySelectorAll('.it.tap').forEach(c=>c.onclick=()=>{const t=c.dataset.to;if(t.startsWith('map:')){go('map');setTimeout(()=>{const b=document.querySelector('[role=tab][data-t="'+t.slice(4)+'"]');if(b)b.click()},120)}else if(t.startsWith('b:')){go('brief');briefV(t.slice(2))}else go(t)})}
 // ---------- Times & fuel ----------
 const planLdgFob=()=>{const last=NAV.length?NAV[NAV.length-1].r:null;return last==null?null:last+(+C.xf||0)};
+// planned on-block fuel = off-block fuel (actual, else OFP ramp) − (trip + taxi), trip + taxi rounded up to 0.1 t
+function planIbFob(){const fu=O.fuel||{},kg=fu.kg||{},ob=ST.fob!=null&&ST.fob!==''?+ST.fob:(fu.ramp?fu.ramp[0]:null);
+ const tt=kg.trip!=null?Math.ceil(((kg.trip||0)+(kg.taxi||0))/100-1e-9)/10:fu.trip?fu.trip[0]+(fu.taxi?fu.taxi[0]:0):null;return ob==null||tt==null?null:Math.round((ob-tt)*10)/10}
 function fuelV(){const fu=O.fuel||{},taxiOut=fu.taxi?fu.taxi[1]:null,std=hm(O.std),sta=hm(O.sta);
  const sOB=at(day,std),sTO=tPlanTO,sL=at(tPlanTO,NAV.length?NAV[NAV.length-1].t:null);let sIB=at(day,sta);if(sIB&&sOB&&sIB<sOB)sIB+=864e5;
- const rows=[['Off block','ob',sOB,fu.ramp?fu.ramp[0]:null,'fob'],['Takeoff','to',sTO,fu.tof?fu.tof[0]:null,'fto'],['Landing','ld',sL,planLdgFob(),'fld'],['On block','ib',sIB,null,'fib']];
+ const rows=[['Off block','ob',sOB,fu.ramp?fu.ramp[0]:null,'fob'],['Takeoff','to',sTO,fu.tof?fu.tof[0]:null,'fto'],['Landing','ld',sL,planLdgFob(),'fld'],['On block','ib',sIB,planIbFob(),'fib']];
  const act=k=>{const a=hm(ST[k]);if(a==null||day==null)return null;let t=day+a*6e4;const ref=rows.find(r=>r[1]===k)[2];while(ref&&t<ref-12*36e5)t+=864e5;return t};
  const fv=k=>ST[k]!=null&&ST[k]!==''?+ST[k]:null;
  const d1=fv('fto')!=null&&fu.tof?fv('fto')-fu.tof[0]:null;const lastNav=[...NAV].reverse().find((r,i)=>fv('n'+(NAV.length-1-i))!=null);
@@ -164,12 +167,7 @@ function fuelV(){const fu=O.fuel||{},taxiOut=fu.taxi?fu.taxi[1]:null,std=hm(O.st
  const min=(+C.altf||0)+(+C.frf||0);
  $('#vFuel').innerHTML=`<div class="mbg g2"><div class="cd" id="f-times" style="padding:0"><h3 style="padding:16px 16px 4px;margin:0">Times &amp; fuel log</h3><table class="mt"><thead><tr><th></th><th>Scheduled</th><th>Actual</th><th></th><th>Planned fuel</th><th>Fuel on board</th><th></th></tr></thead><tbody>
  ${rows.map(r=>{const a=act(r[1]),df=a&&r[2]?(a-r[2])/6e4:null,f=fv(r[4]),fd=f!=null&&r[3]!=null?f-r[3]:null;return `<tr><td class="w">${r[0]}</td><td>${fz(r[2])}</td><td><input class="en" inputmode="numeric" maxlength="4" data-k="${r[1]}" value="${E(ST[r[1]]||'')}" placeholder="hhmm"></td><td class="${df>0?'neg':'pos'}">${df==null?'':(df>0?'+':'')+fh(df)}</td><td>${r[3]==null?'—':r[3].toFixed(1)}</td><td><input class="en" inputmode="decimal" data-k="${r[4]}" value="${E(ST[r[4]]||'')}" placeholder="t"></td><td class="${fd<0?'neg':'pos'}">${fd==null?'':(fd>0?'+':'')+fd.toFixed(1)}</td></tr>`}).join('')}
- </tbody></table><div class="mu" style="padding:10px 12px">Times Z · fuel in tonnes · tap a dashed box to enter. Entries stay on this iPad only.</div>
- ${(()=>{const aIB=act('ib'),otp=aIB&&sIB?Math.round((aIB-sIB)/6e4):null,pl=planLdgFob(),aL=fv('fld'),aT=fv('fto'),pT=fu.tof?fu.tof[0]:null;
-  const pB=pl!=null&&pT!=null?pT-pl:null,aB=aL!=null&&aT!=null?aT-aL:null,fc=aB!=null&&pB!=null?pB-aB:(aL!=null&&pl!=null?aL-pl:null);
-  const ln=(l,v,cls,note)=>`<div class="kv" style="padding:6px 16px"><span>${l}</span><span><b class="${cls}" style="font-family:'JetBrains Mono',ui-monospace,Menlo,monospace">${v}</b>${note?` <span class="mu">${note}</span>`:''}</span></div>`;
-  return `<div style="padding:0 0 10px">${ln('OTP',otp==null?'—':(otp>0?'+':otp<0?'−':'')+Math.abs(otp),otp==null?'':otp>0?'neg':'pos',otp==null?'enter actual on block':'min vs scheduled on block '+fz(sIB)+(otp>0?' · late':otp<0?' · early':' · on time'))}
-  ${ln('Fuel consumption',fc==null?'—':(fc>0?'+':fc<0?'−':'')+Math.abs(fc).toFixed(1)+' t',fc==null?'':fc<0?'neg':'pos',fc==null?'enter actual takeoff and landing fuel':aB!=null?'burned '+aB.toFixed(1)+' t vs '+pB.toFixed(1)+' t planned (takeoff to landing)':'landing fuel vs planned '+pl.toFixed(1)+' t')}</div>`})()}</div>
+ </tbody></table><div class="mu" style="padding:10px 12px">Times Z · fuel in tonnes · tap a dashed box to enter. Entries stay on this iPad only.</div></div>
  <div class="mbg"><div class="cd" id="f-proj"><h3>Projected landing fuel</h3><div class="big" style="color:${proj!=null&&proj<min?'var(--bad)':'var(--gold)'}">${proj==null?'—':proj.toFixed(1)+' t'}</div><div class="mu" style="margin-top:4px">${E(how)}</div><div class="mu">Alternate + final reserve ${min.toFixed(1)} t${proj!=null?' · margin '+(proj-min).toFixed(1)+' t':''}</div></div>
  <div class="cd" id="f-time"><h3>Flight time</h3><div class="kv"><span>Trip time</span><span>${fu.trip?fh(fu.trip[1]):'—'}</span></div><div class="kv"><span>Taxi out (plan)</span><span>${taxiOut!=null?fh(taxiOut):'—'}</span></div><div class="kv"><span>Block time (plan)</span><span>${sOB&&sIB?fh((sIB-sOB)/6e4):'—'}</span></div><div class="kv"><span>Block time (actual)</span><span>${act('ob')&&act('ib')?fh((act('ib')-act('ob'))/6e4):'—'}</span></div></div></div></div>
  </div>`;
