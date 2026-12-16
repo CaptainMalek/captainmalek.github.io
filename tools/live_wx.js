@@ -783,7 +783,7 @@ var _catD=dvShow;dvShow=function(){_catD();const p=$('#pane');if(!p||!NEA.length
 update();
 
 // ---- Tap a FIR on the map: country, FIR name, CPDLC logon (outlines from VATSpy: approximate) ----
-(function(){if(typeof FIRPOLY==='undefined')return;const FC=CFG.firc||{},CPA=CFG.cpdlcAll||{},AL=CFG.firAlias||{};let RG=null;
+(function(){if(typeof FIRPOLY==='undefined')return;const FC=CFG.firc||{},CPA=CFG.cpdlcAll||{},CPI=CFG.cpdlcInfo||{},AL=CFG.firAlias||{};let RG=null;
  const st=document.createElement('style');st.textContent='.ctrysel{fill:rgba(120,200,255,.10);stroke:#7cc8ff;stroke-width:2.2px;stroke-dasharray:6 4;vector-effect:non-scaling-stroke;pointer-events:none}.firsel{fill:rgba(226,183,74,.12);stroke:#e2b74a;stroke-width:1.6px;vector-effect:non-scaling-stroke;pointer-events:none}#firTip{position:fixed;z-index:80;background:#0f1b3d;color:#e8ecf5;border:1px solid #e2b74a;border-radius:10px;padding:9px 12px;font:500 14px Inter,-apple-system,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35);max-width:320px;pointer-events:none}#firTip b{color:#e2b74a;display:block;font-size:15px;letter-spacing:.02em}#firTip i{font-style:normal;display:block;color:#97a3c2;font-size:12px;margin-top:3px}';document.head.appendChild(st);
  const gs=document.createElementNS(NS,'g');gfir.parentNode.insertBefore(gs,gfir);const tip=document.createElement('div');tip.id='firTip';tip.hidden=true;document.body.appendChild(tip);let tt=0;
  function rings(){if(RG)return RG;RG=[];for(const id in FIRPOLY){for(const r of FIRPOLY[id].split('Z')){const n=r.replace('M','').split('L').map(q=>q.trim().split(/\s+/).map(Number)).filter(q=>q.length===2&&!isNaN(q[0]));if(n.length<3)continue;let a=0,x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let i=0,j=n.length-1;i<n.length;j=i++){a+=(n[j][0]+n[i][0])*(n[j][1]-n[i][1]);x0=Math.min(x0,n[i][0]);x1=Math.max(x1,n[i][0]);y0=Math.min(y0,n[i][1]);y1=Math.max(y1,n[i][1])}RG.push({id,n,a:Math.abs(a/2),b:[x0,y0,x1,y1]})}}return RG}
@@ -805,7 +805,7 @@ update();
   if(!best){hide();return}
   const id=best.id,info=FC[id]||['',''],code=AL[id]||id,cp=CPA[code]||CPA[id];
   gs.innerHTML=`<path class="firsel" d="${FIRPOLY[id]}"/>`;
-  tip.innerHTML=`<b>${esc((info[0]||'Unknown country').toUpperCase())}</b>${esc(info[1]||id+' FIR')} (${esc(code)})${cp?`<br>CPDLC: <b style="display:inline">${esc(cp)}</b>`:''}<i>${cp?'':'CPDLC logon not on file · '}Outline approximate · double-tap for the country</i>`;
+  tip.innerHTML=`<b>${esc((info[0]||'Unknown country').toUpperCase())}</b>${esc(info[1]||id+' FIR')} (${esc(code)})${cp?`<br>CPDLC: <b style="display:inline">${esc(cp)}</b>${CPI[cp]?`<i style="margin-top:2px">${esc(CPI[cp])}</i>`:''}`:''}<i>${cp?'':'No CPDLC in LIDO RSI · '}Outline approximate · double-tap for the country</i>`;
   tipAt(e,tip.innerHTML);
   clearTimeout(tt);tt=setTimeout(hide,7000)});
  svg.addEventListener('pointerdown',()=>{clearTimeout(tt)});
