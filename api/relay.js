@@ -111,6 +111,33 @@ const ZONES = [ // [lon from, lon to, sub-satellite lon, source]
   [98, 180, 140.7, 'gibs:Himawari_AHI_Band13_Clean_Infrared']];
 const STOPS = [[-33,[0,0,255]],[-40,[0,140,255]],[-45,[0,255,255]],[-50,[120,255,120]],[-55,[255,255,0]],[-60,[255,140,0]],[-65,[255,0,0]],[-73,[120,0,0]]];
 function tcol(T) { if (T > -33) return null; for (let i = 0; i < STOPS.length - 1; i++) { const [t0, c0] = STOPS[i], [t1, c1] = STOPS[i+1]; if (T >= t1) { const f = (t0 - T) / (t0 - t1); return c0.map((v, k) => Math.round(v + (c1[k] - v) * f)); } } return STOPS[STOPS.length-1][1]; }
+// NASA GIBS colours -> cloud-top temperature, from the layer's own published colour map, so GOES and
+// Himawari are drawn with the same scale as Meteosat (no colour jump where two satellites meet)
+const CMAP = {};
+async function cmap(layer) {
+  if (CMAP[layer] !== undefined) return CMAP[layer];
+  CMAP[layer] = null;
+  try {
+    const r = await fetch(`https://gibs.earthdata.nasa.gov/colormaps/v1.3/${layer}.xml`, { headers: UA, signal: AbortSignal.timeout(8000) });
+    if (!r.ok) return null;
+    const t = await r.text(), list = [];
+    for (const e of t.matchAll(/<ColorMapEntry\b[^>]*>/g)) {
+      const s = e[0]; if (/transparent="true"/.test(s)) continue;
+      const rgb = /rgb="(\d+),(\d+),(\d+)"/.exec(s), v = /value="[\[(]?\s*(-?[\d.eE+]+)\s*(?:,\s*(-?[\d.eE+]+|INF|-INF))?/.exec(s);
+      if (!rgb || !v) continue;
+      let T = v[2] !== undefined && isFinite(+v[2]) ? (+v[1] + +v[2]) / 2 : +v[1]; if (!isFinite(T)) continue;
+      if (T > 150) T -= 273.15;
+      list.push([+rgb[1], +rgb[2], +rgb[3], T]);
+    }
+    if (list.length > 10) { const m = new Map(list.map(([a, b, c, T]) => [(a << 16) | (b << 8) | c, T])); m.list = list; CMAP[layer] = m; }
+  } catch (e) { CMAP[layer] = undefined; }
+  return CMAP[layer] || null;
+}
+function cmT(m, R, G, B) {
+  const k = (R << 16) | (G << 8) | B; let T = m.get(k); if (T !== undefined) return T;
+  let best = 1e9; for (const [a, b, c, t] of m.list) { const d = (a - R) ** 2 + (b - G) ** 2 + (c - B) ** 2; if (d < best) { best = d; T = t; } }
+  m.set(k, T); return T;
+}
 async function satPart(src, b, w, h) {
   let u;
   if (src.startsWith('gibs:')) u = `https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=${src.slice(5)}&CRS=EPSG:4326&BBOX=${b[1]},${b[0]},${b[3]},${b[2]}&WIDTH=${w}&HEIGHT=${h}&FORMAT=image/png&TRANSPARENT=true`;
@@ -130,8 +157,8 @@ async function sat(q, res) {
   await Promise.all(ZONES.map(async ([z0, z1, ssp, src]) => {
     const l0 = Math.max(b[0], z0), l1 = Math.min(b[2], z1); if (l1 <= l0) return;
     const c0 = Math.round((l0 - b[0]) / dx), c1 = Math.round((l1 - b[0]) / dx), pw = c1 - c0; if (pw < 2) return;
-    let im; try { im = await satPart(src, [b[0] + c0 * dx, b[1], b[0] + c1 * dx, b[3]], pw, h); } catch (e) { errs.push(String(e.message || e)); return; }
-    used.push(src.split(':').slice(-2).join(':')); sizes.push([src.split(':')[1], pw, h, im.width, im.height]);
+    let im, cm = null; try { [im, cm] = await Promise.all([satPart(src, [b[0] + c0 * dx, b[1], b[0] + c1 * dx, b[3]], pw, h), src.startsWith('gibs:') ? cmap(src.slice(5)) : null]); } catch (e) { errs.push(String(e.message || e)); return; }
+    used.push(src.split(':').slice(-2).join(':') + (cm ? '(scaled)' : '')); sizes.push([src.split(':')[1], pw, h, im.width, im.height]);
     const grey = src.startsWith('eumgrey:'), cosM = Math.cos(72 * Math.PI / 180);
     for (let y = 0; y < h; y++) {
       const la = b[3] - (y + .5) * dy, cl = Math.cos(la * Math.PI / 180);
@@ -140,6 +167,7 @@ async function sat(q, res) {
         const ix = Math.min(im.width - 1, Math.floor(x * im.width / pw)), iy = Math.min(im.height - 1, Math.floor(y * im.height / h)), i = (iy * im.width + ix) * 4; if (im.data[i+3] === 0) continue;
         const R = im.data[i], G = im.data[i+1], B = im.data[i+2]; let c = null;
         if (grey) c = tcol(25 - (R - 21) / 2.96);
+        else if (cm) c = tcol(cmT(cm, R, G, B));
         else { const mx = Math.max(R, G, B), mn = Math.min(R, G, B); if (mx > 0 && (mx - mn) / mx * 255 > 60) c = [R, G, B]; }
         if (!c) continue; const o = (y * w + c0 + x) * 4; out.data[o] = c[0]; out.data[o+1] = c[1]; out.data[o+2] = c[2]; out.data[o+3] = 210;
       }
