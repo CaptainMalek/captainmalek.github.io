@@ -189,10 +189,14 @@ function lbCalc(L){const P=(typeof D!=='undefined'&&D.prof)||[];if(!P.length)ret
  const pos=m=>{if(m<=tOut)return dep;if(m>=tOut+A)return arr;const e=(m-tOut)*trip/A;let i=1;while(i<P.length-1&&P[i].t<e)i++;const a=P[i-1],b=P[i],f=b.t>a.t?(e-a.t)/(b.t-a.t):0;return[a.la+(b.la-a.la)*f,a.lo+(b.lo-a.lo)*f]};
  let night=0;for(let m=0;m<B;m++){const q=pos(m+.5);if(isNight(t0+(m+.5)*6e4,q[0],q[1]))night++}
  const toN=isNight(t0+tOut*6e4,dep[0],dep[1]),ldN=isNight(t0+(tOut+A)*6e4,arr[0],arr[1]);
- const fn=L.fn||'PIC';
- return{block:B,night,day:B-night,ifr:B,mp:B,pic:fn==='PIC'?B:0,picus:fn==='PICUS'?B:0,cop:fn==='Co-pilot'?B:0,ins:fn==='Instructor'?B:0,
+ const fn=L.fn||'PIC',ifm=pmn(L.ifr),ifr=(L.ed||[]).includes('ifr')&&ifm!=null?Math.min(ifm,B):B;
+ return{block:B,night,day:B-night,ifr,mp:B,pic:fn==='PIC'?B:0,picus:fn==='PICUS'?B:0,cop:fn==='Co-pilot'?B:0,ins:fn==='Instructor'?B:0,
   toD:L.to_me&&!toN?1:0,toN:L.to_me&&toN?1:0,ldD:L.ld_me&&!ldN?1:0,ldN:L.ld_me&&ldN?1:0,tOff:t0,tOn:t1}}
-function lbCur(){const a=lbAll();const L=a[LKEY]||{};return Object.assign({date:F.date||'',from:F.from||'',to:F.to||'',ob:ST.ob||'',ib:ST.ib||'',type:F.ac||'A380',reg:'',fn:'PIC',pic:'Self',crew:'',to_me:true,ld_me:true,imc:'',appr:'1',rmk:''},L.in||{})}
+const pmn=v=>{v=String(v||'').trim();let m=/^(\d{1,2}):(\d{2})$/.exec(v);if(m)return +m[1]*60+ +m[2];m=/^(\d{1,2})(\d{2})$/.exec(v);return m?+m[1]*60+ +m[2]:null};
+function lbCur(){const a=lbAll();const S=(a[LKEY]||{}).in||{},ed=S.ed||[];const L=Object.assign({date:F.date||'',from:F.from||'',to:F.to||'',ob:'',ib:'',type:F.ac||'A380',reg:'',fn:'PIC',pic:'Self',crew:'',to_me:true,ld_me:true,imc:'',ifr:'',appr:'1',rmk:''},S,{ed:ed.slice()});
+ ['ob','ib'].forEach(k=>{if(!ed.includes(k)&&ST[k])L[k]=ST[k]});   // off/on block follow Times & fuel until changed here
+ if(!ed.includes('ifr')){const ob=hm(L.ob),ib=hm(L.ib);L.ifr=ob!=null&&ib!=null?fh((ib-ob+1440)%1440||1440):''}   // IFR = block time until changed here
+ return L}
 function logCard(){const L=lbCur(),c=lbCalc(L),a=lbAll()[LKEY];
  const inp=(k,ph,w,extra)=>`<input class="lb" data-l="${k}" value="${E(L[k]||'')}" placeholder="${ph}" style="width:${w}" ${extra||''}>`;
  const cell=(l,v,cls)=>`<div class="lbv ${cls||''}"><small>${l}</small><b>${v}</b></div>`;
@@ -208,6 +212,7 @@ function logCard(){const L=lbCur(),c=lbCalc(L),a=lbAll()[LKEY];
   <label>Function<select class="lb" data-l="fn">${['PIC','Co-pilot','PICUS','Instructor'].map(o=>`<option${L.fn===o?' selected':''}>${o}</option>`).join('')}</select></label>
   <label>Name of PIC${inp('pic','Self','150px')}</label>
   <label class="w">Crew (names, comma separated)${inp('crew','e.g. F/O J. Smith, S/O A. Khan','100%')}</label>
+  <label>IFR time${inp('ifr','h:mm','80px')}</label>
   <label>Actual IMC${inp('imc','h:mm','80px')}</label>
   <label>IFR approaches${inp('appr','0','70px','inputmode="numeric"')}</label>
   <label class="ck"><input type="checkbox" class="lb" data-l="to_me" ${L.to_me?'checked':''}> Take-off by me</label>
@@ -222,7 +227,8 @@ ${(()=>{const all=Object.values(lbAll()).filter(e=>e&&e.calc),now=Date.now(),win
   <div class="mu" style="margin-bottom:8px">${ok?'<span style="color:var(--ok)">✓</span> 3 take-offs, approaches and landings in the last 90 days (FCL.060).':'<span style="color:var(--warn)">⚠</span> Fewer than 3 take-offs, approaches or landings in the last 90 days among the entries saved here (FCL.060), so check your full records.'}</div>`})()}
  <div class="btns" style="align-items:center"><button class="btn gd" id="lbSave" ${c&&L.reg?'':'disabled'} title="${L.reg?'':'Enter the aircraft registration first'}">${a?'Update logbook':'Save to logbook'}</button><span class="mu">${a?'Saved '+new Date(a.saved).toUTCString().slice(5,22)+'Z · ':''}Night from civil twilight along the flown route (estimated from the planned track). Kept on this device.</span></div></div>`}
 function logBind(){const root=$('#f-log');if(!root)return;
- root.querySelectorAll('.lb').forEach(x=>x.onchange=()=>{const a=lbAll();const L=lbCur();const k=x.dataset.l;L[k]=x.type==='checkbox'?x.checked:x.value.trim().toUpperCase&&['from','to'].includes(k)?x.value.trim().toUpperCase():x.value.trim();
+ root.querySelectorAll('.lb').forEach(x=>x.onchange=()=>{const a=lbAll();const L=lbCur();const k=x.dataset.l;if(['ob','ib','ifr'].includes(k)){const v=x.value.trim();L.ed=L.ed.filter(e=>e!==k);if(v)L.ed.push(k)}
+  L[k]=x.type==='checkbox'?x.checked:x.value.trim().toUpperCase&&['from','to'].includes(k)?x.value.trim().toUpperCase():x.value.trim();
   a[LKEY]=Object.assign(a[LKEY]||{},{in:L});try{localStorage.setItem(LBK,JSON.stringify(a))}catch(e){}fuelV()});
  const b=$('#lbSave');if(b)b.onclick=()=>{const L=lbCur(),c=lbCalc(L);if(!c)return;if(!L.reg){alert('Enter the aircraft registration first.');return}if(lbSave({in:L,calc:c,flight:F.no,saved:Date.now()})){b.textContent='Saved ✓';setTimeout(fuelV,700)}else alert('Could not save on this device.')}}
 
