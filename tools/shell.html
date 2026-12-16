@@ -336,6 +336,10 @@ $('#m2H').onclick=()=>{m2s.dr=!m2s.dr;m2save();m2cls()};
 $('#m2Lv').onclick=()=>{M2.classList.toggle('st')};$('#m2Sx').onclick=()=>M2.classList.remove('st');
 
 addEventListener('resize',()=>setTimeout(m2size,50));
+// tapping an airport on the Map 2 map opens the side panel on its Field page
+let m2pd=null;M2.addEventListener('pointerdown',e=>{m2pd=[e.clientX,e.clientY]},true);
+M2.addEventListener('pointerup',e=>{if(!m2pd||Math.hypot(e.clientX-m2pd[0],e.clientY-m2pd[1])>8)return;const t=document.elementFromPoint(e.clientX,e.clientY);
+ if(t&&t.classList&&t.classList.contains('pin')&&t.closest('#m2Map')&&!m2s.dr)setTimeout(()=>{m2s.dr=true;m2save();m2cls()},120)},true);
 // the quickest-field line is made by the map after each move: keep it in the Map 2 row
 setInterval(()=>{if(!m2on)return;const d=$('#dpb');if(d&&!d.closest('#m2Row')){$('#m2Row').prepend(d);m2size()}},700);
 function go(v){
