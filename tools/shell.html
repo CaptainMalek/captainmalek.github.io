@@ -21,7 +21,7 @@ body>header{display:none!important}
 #mbTabs button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #mbTabs button[aria-selected=true]{color:var(--gold)}
 .mbv{display:none;padding:14px max(3vw,14px) 20px;max-width:1300px;margin:0 auto}
-body[data-view=dash] #vDash,body[data-view=fuel] #vFuel,body[data-view=nav] #vNav,body[data-view=brief] #vBrief{display:block}
+body[data-view=dash] #vDash,body[data-view=chk] #vChk,body[data-view=fuel] #vFuel,body[data-view=nav] #vNav,body[data-view=brief] #vBrief{display:block}
 #vBrief{max-width:none;padding:0}#vBrief .bt{display:flex;align-items:center;gap:10px;padding:8px max(2vw,12px);border-bottom:1px solid var(--line);background:var(--card)}#vBrief .bt .sp{flex:1}#vBrief .bt .btn{padding:6px 12px;font-size:13px}
 #bFr{display:block;width:100%;border:0;background:#fff}
 body[data-view]>:not(.keep):not(script):not(style){display:none!important}
@@ -63,6 +63,31 @@ input.en{width:64px;background:var(--card2);color:var(--ink);border:1px dashed v
 input.en:focus{outline:2px solid var(--gold);border-style:solid}
 .pos{color:var(--ok)}.neg{color:var(--bad)}
 .kv{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}.kv:last-child{border:0}.kv span:last-child{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+
+/* ---- Checklist ---- */
+#vChk{max-width:900px}
+.chkh{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin:2px 2px 14px}
+.chkh h2{margin:0;font:800 14px Inter,-apple-system,system-ui,sans-serif;letter-spacing:.11em;text-transform:uppercase;color:var(--gold,#e2b74a)}
+.chkh .mu{font-size:12.5px}.chkh .chkr{margin-left:auto}
+.chk{padding:0;margin-bottom:10px;overflow:hidden}
+.chkt{width:100%;display:flex;align-items:center;gap:12px;padding:15px 18px;border:0;background:none;color:var(--ink);font:700 16px 'JetBrains Mono',ui-monospace,Menlo,monospace;letter-spacing:.04em;text-align:left;cursor:pointer;min-height:56px}
+.chkt>span:first-child{flex:1}
+.chkn{font:600 12.5px 'JetBrains Mono',ui-monospace,monospace;color:var(--mute);letter-spacing:.04em}
+.chk.done .chkn{color:var(--ok)}.chk.done .chkt>span:first-child{color:var(--ok)}
+.chkt b{color:var(--gold,#e2b74a);font-size:14px;width:16px;text-align:center}
+.chk.open{border-color:color-mix(in srgb,var(--gold,#e2b74a) 55%,var(--line))}
+.chk ul{list-style:none;margin:0;padding:2px 0 0;border-top:1px solid var(--line)}
+.chk li label{display:flex;align-items:center;gap:14px;padding:11px 18px;cursor:pointer;font:600 15px 'JetBrains Mono',ui-monospace,Menlo,monospace;letter-spacing:.03em;min-height:48px;box-sizing:border-box}
+.chk li+li label{border-top:1px solid color-mix(in srgb,var(--line) 55%,transparent)}
+.chk input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--ok);cursor:pointer}
+.chk .ci{flex:none}.chk .cl{flex:1;border-bottom:2px dotted color-mix(in srgb,var(--mute) 45%,transparent);transform:translateY(-4px);min-width:16px}
+.chk .cr{flex:none;color:#7fd3ff}
+.chk input:checked~.ci,.chk input:checked~.cr{color:var(--ok)}.chk input:checked~.cl{border-color:color-mix(in srgb,var(--ok) 45%,transparent)}
+.chkf{display:flex;align-items:center;gap:12px;padding:12px 18px 14px;border-top:1px solid var(--line)}
+.chkf span{flex:1;font:700 14px 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.06em;color:var(--ok)}
+.chkr{height:38px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 70%,var(--bg));color:var(--ink);font:700 13px Inter,-apple-system,system-ui,sans-serif;letter-spacing:.06em;cursor:pointer}
+.chk.done .chkf .chkr{border-color:var(--gold,#e2b74a);color:var(--gold,#e2b74a)}
+@media(max-width:600px){.chk li label,.chkt{font-size:13.5px;gap:10px;padding-left:14px;padding-right:14px}}
 /* ---- Map 2: full-screen map test (same map, moved into an overlay layout) ---- */
 #m2{display:none}
 body[data-view=map]{overflow:hidden}
@@ -142,13 +167,13 @@ body[data-view=map]>#firTip:not([hidden]){display:block!important}
  <span class="ck" id="mbCk"></span>
  <button id="mbTh" title="Day / night">☾</button>
 </div>
-<nav id="mbRail" class="keep"><a class="lg0" href="index.html" title="Home"><img src="icon-192.png" alt="mBrief"></a><button data-r="flights" title="All flights"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><span class="rdiv"></span><button data-r="dash"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</button><button data-r="map"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Map</button><button data-r="nav"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>NavLog</button><button data-r="fuel"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 13V9M12 2v3"/></svg>Times &amp; fuel</button><button data-r="brief"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg>Briefing</button><span class="rdiv"></span><button data-r="logbook" title="Logbook"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg>Logbook</button><span class="sp"></span><button data-r="theme"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>Day / night</button></nav><div id="mbSub" class="keep"></div><div id="m2" class="keep" aria-label="Map, full screen"><div id="m2Map"></div><div id="m2Top"><div id="m2Row"><button id="m2Det" class="m2c" type="button">Show details ▾</button><button id="m2Lv" class="m2c" type="button"><i></i>Live data · layers ▾</button><span id="m2Chips" style="display:contents"></span></div></div><div id="m2Bars" role="dialog" aria-label="Map tool settings"><button id="m2Bx" type="button" aria-label="Close">✕</button></div><div id="m2Bot"><div id="m2Key"><span>Dot = OM-C category:</span><span><i style="background:#e2b74a"></i>D destination</span><span><i style="background:#4d9fff"></i>A1 alternate</span><span><i style="background:#36c2c2"></i>A2 fuel &amp; go</span><span><i style="background:#ef5f6c"></i>CA critical</span><span><i style="background:#b07cff"></i>EA emergency</span><span>◌ excluded</span><span style="margin-left:auto">weather under the code: <b style="color:var(--ok)">WX OK</b> · <b style="color:var(--warn)">WX CAUTION</b> · <b style="color:var(--bad)">WX ADVERSE</b> · <b style="color:var(--none)">WX NO TAF</b></span></div></div><button id="m2H" type="button" aria-label="Show the side panel"><b>‹</b><span>FLIGHT INFO</span></button><div id="m2Dr"><div id="m2DrT">FLIGHT INFO</div></div><div id="m2St" role="dialog" aria-label="Live data and layers"><div class="hd"><b>LIVE DATA &amp; LAYERS</b><button id="m2Sx" type="button" aria-label="Close">✕</button></div><div id="m2Sb"></div></div></div><div id="mbScrim" class="keep"></div>
+<nav id="mbRail" class="keep"><a class="lg0" href="index.html" title="Home"><img src="icon-192.png" alt="mBrief"></a><button data-r="flights" title="All flights"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><span class="rdiv"></span><button data-r="dash"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</button><button data-r="map"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Map</button><button data-r="nav"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>NavLog</button><button data-r="fuel"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 13V9M12 2v3"/></svg>Times &amp; fuel</button><button data-r="brief"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg>Briefing</button><button data-r="chk"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 8 1.5 1.5L12 7M8 14l1.5 1.5L12 13M14 8h3M14 14h3"/></svg>Checklist</button><span class="rdiv"></span><button data-r="logbook" title="Logbook"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg>Logbook</button><span class="sp"></span><button data-r="theme"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>Day / night</button></nav><div id="mbSub" class="keep"></div><div id="m2" class="keep" aria-label="Map, full screen"><div id="m2Map"></div><div id="m2Top"><div id="m2Row"><button id="m2Det" class="m2c" type="button">Show details ▾</button><button id="m2Lv" class="m2c" type="button"><i></i>Live data · layers ▾</button><span id="m2Chips" style="display:contents"></span></div></div><div id="m2Bars" role="dialog" aria-label="Map tool settings"><button id="m2Bx" type="button" aria-label="Close">✕</button></div><div id="m2Bot"><div id="m2Key"><span>Dot = OM-C category:</span><span><i style="background:#e2b74a"></i>D destination</span><span><i style="background:#4d9fff"></i>A1 alternate</span><span><i style="background:#36c2c2"></i>A2 fuel &amp; go</span><span><i style="background:#ef5f6c"></i>CA critical</span><span><i style="background:#b07cff"></i>EA emergency</span><span>◌ excluded</span><span style="margin-left:auto">weather under the code: <b style="color:var(--ok)">WX OK</b> · <b style="color:var(--warn)">WX CAUTION</b> · <b style="color:var(--bad)">WX ADVERSE</b> · <b style="color:var(--none)">WX NO TAF</b></span></div></div><button id="m2H" type="button" aria-label="Show the side panel"><b>‹</b><span>FLIGHT INFO</span></button><div id="m2Dr"><div id="m2DrT">FLIGHT INFO</div></div><div id="m2St" role="dialog" aria-label="Live data and layers"><div class="hd"><b>LIVE DATA &amp; LAYERS</b><button id="m2Sx" type="button" aria-label="Close">✕</button></div><div id="m2Sb"></div></div></div><div id="mbScrim" class="keep"></div>
 <section class="mbv keep" id="vDash"></section>
-<section class="mbv keep" id="vFuel"></section>
+<section class="mbv keep" id="vChk"></section><section class="mbv keep" id="vFuel"></section>
 <section class="mbv keep" id="vNav"></section>
 <section class="mbv keep" id="vBrief"><div class="bt"><span id="bMsg" class="mu">Opening the briefing…</span><span class="sp"></span><button class="btn" id="bPdf" hidden>Share / save PDF</button></div><iframe id="bFr" title="Briefing"></iframe></section>
 <nav id="mbTabs" class="keep">
- <button data-v="dash"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</button><button data-v="map"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Map</button><button data-v="nav"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="7" cy="6" r=".6"/></svg>NavLog</button><button data-v="fuel"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 13V9M12 2v3"/></svg>Times &amp; fuel</button><button data-v="brief"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg>Briefing</button>
+ <button data-v="dash"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</button><button data-v="map"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Map</button><button data-v="nav"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="7" cy="6" r=".6"/></svg>NavLog</button><button data-v="fuel"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 13V9M12 2v3"/></svg>Times &amp; fuel</button><button data-v="brief"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg>Briefing</button><button data-v="chk"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 8 1.5 1.5L12 7M8 14l1.5 1.5L12 13M14 8h3M14 14h3"/></svg>Checklist</button>
 </nav>
 <script>
 (()=>{document.body.prepend(document.getElementById('mbTop'));const C=window.CFG||{},DSH=C.dash||{},F=DSH.flt||{},O=C.ofp||{},NAV=C.nav||[],$=s=>document.querySelector(s),E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
@@ -311,6 +336,33 @@ function bindGo(root){root.querySelectorAll('[data-go]').forEach(b=>b.onclick=()
 // ---------- tabs ----------
 try{if(R.dataset.map)localStorage.setItem('mb_lastflight',R.dataset.map)}catch(e){}
 const BR=R.dataset.map?'flight.html?f='+encodeURIComponent(R.dataset.map)+'&v=brief':null;
+
+// ---------- Checklist: one block per phase; ticks are kept per flight (a new flight starts unticked) ----------
+// DUMMY CONTENT for the layout: to be replaced with the pilot's own checklist
+const CL=[
+ {t:'BEFORE START',i:[['COCKPIT PREP','COMPLETE'],['GEAR PINS & COVERS','REMOVED'],['FUEL QTY','CHECK'],['T.O DATA','SET'],['ALT REF','SET (BOTH)'],['SEAT BELTS','ON'],['EMER EXIT LT','ARM'],['BEACON','ON'],['PARK BRK','ON']]},
+ {t:'AFTER START',i:[['ITEM 1','CHECK'],['ITEM 2','SET'],['ITEM 3','ON'],['ITEM 4','CHECK']]},
+ {t:'BEFORE TAKEOFF',i:[['ITEM 1','CHECK'],['ITEM 2','SET'],['ITEM 3','ON'],['ITEM 4','CHECK'],['ITEM 5','SET']]},
+ {t:'AFTER TAKEOFF / CLIMB',i:[['ITEM 1','UP'],['ITEM 2','SET'],['ITEM 3','CHECK']]},
+ {t:'APPROACH',i:[['ITEM 1','SET'],['ITEM 2','CHECK'],['ITEM 3','ON'],['ITEM 4','SET']]},
+ {t:'LANDING',i:[['ITEM 1','DOWN'],['ITEM 2','ARM'],['ITEM 3','SET']]},
+ {t:'AFTER LANDING',i:[['ITEM 1','RETRACT'],['ITEM 2','OFF'],['ITEM 3','SET']]},
+ {t:'PARKING',i:[['ITEM 1','ON'],['ITEM 2','OFF'],['ITEM 3','CHECK'],['ITEM 4','OFF']]},
+ {t:'SECURING THE AIRCRAFT',i:[['ITEM 1','OFF'],['ITEM 2','OFF'],['ITEM 3','CHECK']]}];
+const CKK='mb_chk_'+(F.no||'')+'_'+(F.date||'');
+function chkGet(){try{const o=JSON.parse(localStorage.getItem(CKK)||'null');if(o&&o.d)return o}catch(e){}return{d:{},o:{0:1}}}
+function chkPut(S){try{localStorage.setItem(CKK,JSON.stringify(S))}catch(e){}}
+function chkV(){const S=chkGet(),v=$('#vChk');
+ v.innerHTML=`<div class="chkh"><h2>Checklists</h2><span class="mu">Flight ${E(F.no||'')} · ${E(F.date||'')} · ticks stay for this flight only</span><button class="chkr" id="chkRA" type="button">Reset all</button></div>`+CL.map((c,i)=>{const d=S.d[i]||[],n=c.i.filter((_,j)=>d[j]).length,all=n===c.i.length,op=!!S.o[i];
+  return `<div class="cd chk${op?' open':''}${all?' done':''}"><button class="chkt" type="button" data-tg="${i}" aria-expanded="${op}"><span>${E(c.t)}</span><span class="chkn">${all?'C/L COMPLETE':n+' / '+c.i.length}</span><b>${op?'▴':'▾'}</b></button>`+
+  (op?`<ul>${c.i.map((it,j)=>`<li><label><input type="checkbox" data-c="${i}:${j}"${d[j]?' checked':''}><span class="ci">${E(it[0])}</span><span class="cl"></span><span class="cr">${E(it[1])}</span></label></li>`).join('')}</ul><div class="chkf"><span>${all?'✓ C/L COMPLETE':''}</span><button class="chkr" type="button" data-rs="${i}">Reset</button></div>`:'')+`</div>`}).join('');
+ v.querySelectorAll('[data-tg]').forEach(b=>b.onclick=()=>{const S2=chkGet(),i=+b.dataset.tg;S2.o[i]=S2.o[i]?0:1;chkPut(S2);chkV()});
+ v.querySelectorAll('[data-c]').forEach(x=>x.onchange=()=>{const S2=chkGet(),[i,j]=x.dataset.c.split(':').map(Number);(S2.d[i]=S2.d[i]||[])[j]=x.checked;
+  const all=CL[i].i.every((_,k)=>S2.d[i][k]);if(all){S2.o[i]=0;if(i+1<CL.length&&!CL[i+1].i.every((_,k)=>(S2.d[i+1]||[])[k]))S2.o[i+1]=1}   // done: close it and open the next list
+  chkPut(S2);if(all){setTimeout(chkV,450)}   // update this block in place; re-draw only when the list completes
+  const blk=x.closest('.chk'),n=CL[i].i.filter((_,k)=>S2.d[i][k]).length;blk.classList.toggle('done',all);blk.querySelector('.chkn').textContent=all?'C/L COMPLETE':n+' / '+CL[i].i.length;blk.querySelector('.chkf span').textContent=all?'✓ C/L COMPLETE':''});
+ v.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{const S2=chkGet(),i=+b.dataset.rs;S2.d[i]=[];S2.o[i]=1;chkPut(S2);chkV()});
+ $('#chkRA').onclick=()=>{chkPut({d:{},o:{0:1}});chkV()}}
 // ---------- Map 2 (full-screen test): moves the map page's own parts into #m2, and back for Map ----------
 const M2=$('#m2');let m2on=false,m2ph=[];let m2s={dr:false,det:false,mo:false};try{Object.assign(m2s,JSON.parse(localStorage.getItem('mb_m2')||'{}'))}catch(e){}
 const m2save=()=>{try{localStorage.setItem('mb_m2',JSON.stringify(m2s))}catch(e){}};
@@ -361,7 +413,7 @@ function go(v){
  if(v==='map2')v='map';   // old links to the test view
  if(v!=='map')m2Leave();
  document.body.dataset.view=v;document.querySelectorAll('#mbTabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('#mbRail button').forEach(b=>b.setAttribute('aria-selected',b.dataset.r===v));
- if(v==='dash')dash();if(v==='fuel')fuelV();if(v==='nav')navV();if(v==='brief')briefV();
+ if(v==='dash')dash();if(v==='fuel')fuelV();if(v==='nav')navV();if(v==='brief')briefV();if(v==='chk')chkV();
  try{sessionStorage.setItem('mb_view',v)}catch(e){}window.scrollTo(0,0);if(v==='map'){window.dispatchEvent(new Event('resize'));setTimeout(()=>window.scrollTo(0,0),80)}if(v==='map')m2Enter()}
 
 
@@ -414,6 +466,6 @@ document.querySelectorAll('#mbRail button').forEach(b=>b.onclick=()=>{const r=b.
 document.querySelectorAll('#mbTabs button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 let v0='dash';const hv=(location.hash||'').slice(1)||new URLSearchParams(location.search).get('view')||'';
 // a link may ask for one screen once (view= or #); clear it so a reload always opens the Dashboard
-try{const q=new URLSearchParams(location.search);if(q.has('view')||location.hash){q.delete('view');history.replaceState(null,'',location.pathname+'?'+q.toString())}}catch(e){}if(['dash','map','map2','fuel','nav','brief'].includes(hv))v0=hv;go(v0);
+try{const q=new URLSearchParams(location.search);if(q.has('view')||location.hash){q.delete('view');history.replaceState(null,'',location.pathname+'?'+q.toString())}}catch(e){}if(['dash','map','map2','fuel','nav','brief','chk'].includes(hv))v0=hv;go(v0);
 })();
 </script>
