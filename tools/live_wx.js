@@ -784,20 +784,29 @@ update();
 
 // ---- Tap a FIR on the map: country, FIR name, CPDLC logon (outlines from VATSpy: approximate) ----
 (function(){if(typeof FIRPOLY==='undefined')return;const FC=CFG.firc||{},CPA=CFG.cpdlcAll||{},AL=CFG.firAlias||{};let RG=null;
- const st=document.createElement('style');st.textContent='.firsel{fill:rgba(226,183,74,.12);stroke:#e2b74a;stroke-width:1.6px;vector-effect:non-scaling-stroke;pointer-events:none}#firTip{position:fixed;z-index:80;background:#0f1b3d;color:#e8ecf5;border:1px solid #e2b74a;border-radius:10px;padding:9px 12px;font:500 14px Inter,-apple-system,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35);max-width:320px;pointer-events:none}#firTip b{color:#e2b74a;display:block;font-size:15px;letter-spacing:.02em}#firTip i{font-style:normal;display:block;color:#97a3c2;font-size:12px;margin-top:3px}';document.head.appendChild(st);
+ const st=document.createElement('style');st.textContent='.ctrysel{fill:rgba(120,200,255,.10);stroke:#7cc8ff;stroke-width:2.2px;stroke-dasharray:6 4;vector-effect:non-scaling-stroke;pointer-events:none}.firsel{fill:rgba(226,183,74,.12);stroke:#e2b74a;stroke-width:1.6px;vector-effect:non-scaling-stroke;pointer-events:none}#firTip{position:fixed;z-index:80;background:#0f1b3d;color:#e8ecf5;border:1px solid #e2b74a;border-radius:10px;padding:9px 12px;font:500 14px Inter,-apple-system,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35);max-width:320px;pointer-events:none}#firTip b{color:#e2b74a;display:block;font-size:15px;letter-spacing:.02em}#firTip i{font-style:normal;display:block;color:#97a3c2;font-size:12px;margin-top:3px}';document.head.appendChild(st);
  const gs=document.createElementNS(NS,'g');gfir.parentNode.insertBefore(gs,gfir);const tip=document.createElement('div');tip.id='firTip';tip.hidden=true;document.body.appendChild(tip);let tt=0;
  function rings(){if(RG)return RG;RG=[];for(const id in FIRPOLY){for(const r of FIRPOLY[id].split('Z')){const n=r.replace('M','').split('L').map(q=>q.trim().split(/\s+/).map(Number)).filter(q=>q.length===2&&!isNaN(q[0]));if(n.length<3)continue;let a=0,x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let i=0,j=n.length-1;i<n.length;j=i++){a+=(n[j][0]+n[i][0])*(n[j][1]-n[i][1]);x0=Math.min(x0,n[i][0]);x1=Math.max(x1,n[i][0]);y0=Math.min(y0,n[i][1]);y1=Math.max(y1,n[i][1])}RG.push({id,n,a:Math.abs(a/2),b:[x0,y0,x1,y1]})}}return RG}
  function inside(n,x,y){let c=false;for(let i=0,j=n.length-1;i<n.length;j=i++){const[xi,yi]=n[i],[xj,yj]=n[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
  function hide(){tip.hidden=true;gs.innerHTML=''}
+ let CR=null;function crings(){if(CR)return CR;CR=[];if(typeof CTRYPOLY==='undefined')return CR;for(const id in CTRYPOLY){for(const r of CTRYPOLY[id].split('Z')){const n=r.replace('M','').split('L').map(q=>q.trim().split(/\s+/).map(Number)).filter(q=>q.length===2&&!isNaN(q[0]));if(n.length<3)continue;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;n.forEach(p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])});CR.push({id,n,b:[x0,y0,x1,y1]})}}return CR}
+ let lastTap=null;
+ function tipAt(e,html){tip.innerHTML=html;tip.hidden=false;const W=innerWidth,H=innerHeight;tip.style.left=Math.min(e.clientX+12,W-330)+'px';tip.style.top=Math.min(e.clientY+12,H-110)+'px'}
+ function country(e,q){let hit=null;for(const r of crings()){if(q.x<r.b[0]||q.x>r.b[2]||q.y<r.b[1]||q.y>r.b[3])continue;if(inside(r.n,q.x,q.y)){hit=r.id;break}}
+  if(!hit)return false;
+  gs.innerHTML=`<path class="ctrysel" d="${CTRYPOLY[hit]}"/>`;
+  tipAt(e,`<b>${esc(hit.toUpperCase())}</b>Country boundary<i>Double-tap shows the country · single tap shows the FIR · outline approximate</i>`);clearTimeout(tt);tt=setTimeout(hide,12000);return true}
  svg.addEventListener('pointerup',e=>{if(moved)return;const t=document.elementFromPoint(e.clientX,e.clientY);
   if(!t||(t.closest&&t.closest('[data-c],.area,#dp,text,button,a,.pin'))||(t.classList&&(t.classList.contains('area')||t.classList.contains('pin'))))return;
   const m=gfir.getScreenCTM();if(!m)return;const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(m.inverse());
+  const now=Date.now(),dbl=lastTap&&now-lastTap.t<400&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<30;lastTap=dbl?null:{t:now,x:e.clientX,y:e.clientY};
+  if(dbl&&country(e,q))return;
   let best=null;for(const r of rings()){if(q.x<r.b[0]||q.x>r.b[2]||q.y<r.b[1]||q.y>r.b[3])continue;if(inside(r.n,q.x,q.y)&&(!best||r.a<best.a))best=r}
   if(!best){hide();return}
   const id=best.id,info=FC[id]||['',''],code=AL[id]||id,cp=CPA[code]||CPA[id];
   gs.innerHTML=`<path class="firsel" d="${FIRPOLY[id]}"/>`;
-  tip.innerHTML=`<b>${esc((info[0]||'Unknown country').toUpperCase())}</b>${esc(info[1]||id+' FIR')} (${esc(code)})${cp?`<br>CPDLC: <b style="display:inline">${esc(cp)}</b>`:''}<i>${cp?'':'CPDLC logon not on file · '}Outline approximate</i>`;
-  tip.hidden=false;const W=innerWidth,H=innerHeight;tip.style.left=Math.min(e.clientX+12,W-330)+'px';tip.style.top=Math.min(e.clientY+12,H-110)+'px';
+  tip.innerHTML=`<b>${esc((info[0]||'Unknown country').toUpperCase())}</b>${esc(info[1]||id+' FIR')} (${esc(code)})${cp?`<br>CPDLC: <b style="display:inline">${esc(cp)}</b>`:''}<i>${cp?'':'CPDLC logon not on file · '}Outline approximate · double-tap for the country</i>`;
+  tipAt(e,tip.innerHTML);
   clearTimeout(tt);tt=setTimeout(hide,7000)});
  svg.addEventListener('pointerdown',()=>{clearTimeout(tt)});
 })();

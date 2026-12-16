@@ -3,7 +3,7 @@
   python3 build_app.py device <FMKEY1.id.n code from the app>
 Plaintext is kept only in /home/claude/flightmaps_plain (never in the repo). Every run re-encrypts
 the flights held there for all devices in devices.json; other entries in flights.json are left as they are."""
-import shutil,sys,os,json,re,base64,secrets,datetime,hashlib
+import math,shutil,sys,os,json,re,base64,secrets,datetime,hashlib
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.asymmetric import rsa,padding
 from cryptography.hazmat.primitives import hashes
@@ -54,6 +54,15 @@ def page(src,date=''):
     if os.path.exists(os.path.join(T,'fir_path.txt')):
         fir='var FIRP="'+open(os.path.join(T,'fir_path.txt')).read()+'";var FIRL='+open(os.path.join(T,'fir_labels.json')).read()+';\n'
         if os.path.exists(os.path.join(T,'fir_poly.json')):fir+='var FIRPOLY='+open(os.path.join(T,'fir_poly.json')).read()+';\n'
+    if os.path.exists(os.path.join(T,'country_poly.json')):   # country outlines near the route (double-tap on the map)
+        LL=[(float(a),float(b)) for a,b in re.findall(r'"la":\s*(-?[\d.]+),\s*"lo":\s*(-?[\d.]+)',h)]
+        if LL:
+            K=math.cos(32*math.pi/180);xs=[(lo-27)*K*10 for la,lo in LL];ys=[-la*10 for la,lo in LL]
+            bx=(min(xs)-120,min(ys)-120,max(xs)+120,max(ys)+120);CP={}
+            for k,d in json.load(open(os.path.join(T,'country_poly.json'))).items():
+                n=[int(v) for v in re.findall(r'-?\d+',d)];X=n[0::2];Y=n[1::2]
+                if max(X)>=bx[0] and min(X)<=bx[2] and max(Y)>=bx[1] and min(Y)<=bx[3]:CP[k]=d
+            fir+='var CTRYPOLY='+json.dumps(CP,separators=(',',':'),ensure_ascii=False)+';\n'
     if os.path.exists(os.path.join(T,'runways.json')):
         RW=json.load(open(os.path.join(T,'runways.json')));ids=set(re.findall(r'"c":\s*"([A-Z0-9]{4})"',h))
         fir+='var RWYS='+json.dumps({k:v for k,v in RW.items() if k in ids},separators=(',',':'))+';\n'
