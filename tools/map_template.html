@@ -158,7 +158,11 @@ gac.innerHTML=`<g id="gm" style="display:none"><circle id="gacc" r="1" fill="#0a
 gl.innerHTML='<path class="land" d="'+LAND+'"/>';
 
 // view
-function apply(){const W=svg.clientWidth||800,H=svg.clientHeight||500,w=W/(2.0*view.s),h=H/(2.0*view.s);
+function apply(){const W=svg.clientWidth||800,H=svg.clientHeight||500;
+ if(document.body.dataset.view==='map2'){   // Map 2: never zoom out past the world map, and keep it filling the screen
+  const BX0=-1767,BX1=1383,BY0=-836,BY1=600,sMin=Math.max(W/(2*(BX1-BX0)),H/(2*(BY1-BY0)));if(view.s<sMin)view.s=sMin;
+  const hw=W/(4*view.s),hh=H/(4*view.s);view.x=Math.min(Math.max(view.x,BX0+hw),BX1-hw);view.y=Math.min(Math.max(view.y,BY0+hh),BY1-hh)}
+ const w=W/(2.0*view.s),h=H/(2.0*view.s);
  svg.setAttribute('viewBox',`${view.x-w/2} ${view.y-h/2} ${w} ${h}`);
  const u=1/(2.0*view.s)*W/W;const k=w/W;
  svg.querySelectorAll('.pin').forEach(c=>c.setAttribute('r',(c.classList.contains('sel')?8:5.5)*k));
