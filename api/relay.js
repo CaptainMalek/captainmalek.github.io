@@ -103,12 +103,12 @@ async function pirep(q) {
 
 // ---- High-resolution satellite for the visible map: cold cloud tops only, one image per view ----
 let PNGlib = null; try { PNGlib = require('pngjs').PNG; } catch (e) {}
-const ZONES = [ // [lon from, lon to, sub-satellite lon, source]
-  [-180, -106, -137.2, 'gibs:GOES-West_ABI_Band13_Clean_Infrared'],
-  [-106, -37, -75.2, 'gibs:GOES-East_ABI_Band13_Clean_Infrared'],
-  [-37, 60, 0, 'eum:mtg_fd:ir105_hrfi:mtg_fd_ir105_hrfi_style_02'],
-  [60, 98, 45.5, 'eumgrey:msg_iodc:ir108'],
-  [98, 180, 140.7, 'gibs:Himawari_AHI_Band13_Clean_Infrared']];
+const ZONES = [ // [lon from, lon to, sub-satellite lon, source, fade at west edge (deg), fade at east edge (deg)]
+  [-180, -106, -137.2, 'gibs:GOES-West_ABI_Band13_Clean_Infrared', 0, 0],
+  [-106, -37, -75.2, 'gibs:GOES-East_ABI_Band13_Clean_Infrared', 0, 0],
+  [-37, 60, 0, 'eum:mtg_fd:ir105_hrfi:mtg_fd_ir105_hrfi_style_02', 0, 0],
+  [60, 106, 45.5, 'eumgrey:msg_iodc:ir108', 0, 16],          // Meteosat IODC and Himawari overlap 90-106E and are
+  [90, 180, 140.7, 'gibs:Himawari_AHI_Band13_Clean_Infrared', 16, 0]];   // cross-faded there, so there is no hard seam
 const STOPS = [[-33,[0,0,255]],[-40,[0,140,255]],[-45,[0,255,255]],[-50,[120,255,120]],[-55,[255,255,0]],[-60,[255,140,0]],[-65,[255,0,0]],[-73,[120,0,0]]];
 function tcol(T) { if (T > -33) return null; for (let i = 0; i < STOPS.length - 1; i++) { const [t0, c0] = STOPS[i], [t1, c1] = STOPS[i+1]; if (T >= t1) { const f = (t0 - T) / (t0 - t1); return c0.map((v, k) => Math.round(v + (c1[k] - v) * f)); } } return STOPS[STOPS.length-1][1]; }
 // NASA GIBS colours -> cloud-top temperature, from the layer's own published colour map, so GOES and
@@ -154,8 +154,9 @@ async function sat(q, res) {
   if (b.length !== 4 || b.some(isNaN) || b[2] <= b[0] || b[3] <= b[1]) return res.status(400).end();
   b[0] = Math.max(-180, b[0]); b[2] = Math.min(180, b[2]); b[1] = Math.max(-85, b[1]); b[3] = Math.min(85, b[3]);
   w = Math.max(64, Math.min(1600, w)); h = Math.max(64, Math.min(1600, h));
+  const acc = new Float32Array(w * h * 3), cw = new Float32Array(w * h), tw = new Float32Array(w * h);
   const out = new PNGlib({ width: w, height: h }), dx = (b[2] - b[0]) / w, dy = (b[3] - b[1]) / h, used = [], errs = [], sizes = [];
-  await Promise.all(ZONES.map(async ([z0, z1, ssp, src]) => {
+  await Promise.all(ZONES.map(async ([z0, z1, ssp, src, fw, fe]) => {
     const l0 = Math.max(b[0], z0), l1 = Math.min(b[2], z1); if (l1 <= l0) return;
     const c0 = Math.round((l0 - b[0]) / dx), c1 = Math.round((l1 - b[0]) / dx), pw = c1 - c0; if (pw < 2) return;
     let im, cm = null; try { [im, cm] = await Promise.all([satPart(src, [b[0] + c0 * dx, b[1], b[0] + c1 * dx, b[3]], pw, h), src.startsWith('gibs:') ? cmap(src.slice(5)) : null]); } catch (e) { errs.push(String(e.message || e)); return; }
@@ -165,15 +166,17 @@ async function sat(q, res) {
       const la = b[3] - (y + .5) * dy, cl = Math.cos(la * Math.PI / 180);
       for (let x = 0; x < pw; x++) {
         const lo = b[0] + (c0 + x + .5) * dx; if (cl * Math.cos((lo - ssp) * Math.PI / 180) <= cosM) continue;
+        const wt = Math.min(1, fw ? (lo - z0) / fw : 1, fe ? (z1 - lo) / fe : 1); if (wt <= 0) continue; const p = y * w + c0 + x; tw[p] += wt;
         const ix = Math.min(im.width - 1, Math.floor(x * im.width / pw)), iy = Math.min(im.height - 1, Math.floor(y * im.height / h)), i = (iy * im.width + ix) * 4; if (im.data[i+3] === 0) continue;
         const R = im.data[i], G = im.data[i+1], B = im.data[i+2]; let c = null;
         if (grey) c = tcol(25 - (R - 21) / 2.96);
         else if (cm) c = tcol(cmT(cm, R, G, B));
         else { const mx = Math.max(R, G, B), mn = Math.min(R, G, B); if (mx > 0 && (mx - mn) / mx * 255 > 60) c = [R, G, B]; }
-        if (!c) continue; const o = (y * w + c0 + x) * 4; out.data[o] = c[0]; out.data[o+1] = c[1]; out.data[o+2] = c[2]; out.data[o+3] = 210;
+        if (!c) continue; acc[p * 3] += c[0] * wt; acc[p * 3 + 1] += c[1] * wt; acc[p * 3 + 2] += c[2] * wt; cw[p] += wt;
       }
     }
   }));
+  for (let p = 0; p < w * h; p++) { if (!cw[p]) continue; const o = p * 4; out.data[o] = Math.round(acc[p * 3] / cw[p]); out.data[o + 1] = Math.round(acc[p * 3 + 1] / cw[p]); out.data[o + 2] = Math.round(acc[p * 3 + 2] / cw[p]); out.data[o + 3] = Math.round(210 * Math.min(1, cw[p] / tw[p])); }
   if (q.debug) return res.status(200).json({ used, errs, w, h, b, sizes, cmaps: Object.fromEntries(Object.entries(CMAP).map(([k, v]) => [k, v ? v.size : String(v)])) });
   res.setHeader('Content-Type', 'image/png'); res.setHeader('Cache-Control', 'public, max-age=120, s-maxage=300');
   res.setHeader('X-Sources', used.join(',')); if (errs.length) res.setHeader('X-Errors', errs.join('; ').slice(0, 300));
@@ -191,7 +194,7 @@ module.exports = async (req, res) => {
   if (req.method !== 'GET') return res.status(404).end();
   const q = req.query || {};
   if (q.mode === 'wx') return res.status(200).json(await wx(q));
-  if (q.mode === 'sat') { res.setHeader('Cache-Control', 'public, max-age=120, s-maxage=300'); return sat(q, res); }
+  if (q.mode === 'sat') { res.setHeader('Cache-Control', 'public, max-age=120, s-maxage=120'); return sat(q, res); }
   if (q.mode === 'pirep') { try { return res.status(200).json(await pirep(q)); } catch (e) { return res.status(200).json({ rep: [], err: String(e.message || e) }); } }
   const la = +q.la, lo = +q.lo, d = Math.min(250, Math.max(1, Math.round(+q.d || 250)));
   if (!(Math.abs(la) <= 90 && Math.abs(lo) <= 180)) return res.status(404).end();
