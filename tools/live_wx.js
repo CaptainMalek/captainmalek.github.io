@@ -793,6 +793,9 @@ update();
  let lastTap=null;
  function tipAt(e,html){tip.innerHTML=html;tip.hidden=false;const W=innerWidth,H=innerHeight;tip.style.left=Math.min(e.clientX+12,W-330)+'px';tip.style.top=Math.min(e.clientY+12,H-110)+'px'}
  function country(e,q){let hit=null;for(const r of crings()){if(q.x<r.b[0]||q.x>r.b[2]||q.y<r.b[1]||q.y>r.b[3])continue;if(inside(r.n,q.x,q.y)){hit=r.id;break}}
+  if(!hit&&typeof CTRYPOLY!=='undefined'){   // over the sea: use the country of the FIR tapped
+   let f=null;for(const r of rings()){if(q.x<r.b[0]||q.x>r.b[2]||q.y<r.b[1]||q.y>r.b[3])continue;if(inside(r.n,q.x,q.y)&&(!f||r.a<f.a))f=r}
+   const cn=f&&(FC[f.id]||[])[0];if(cn){const AK={'North Macedonia':'Macedonia','French Polynesia':'Fr. Polynesia','French Guiana':'France'},c2=AK[cn]||String(cn).replace(/ \(.*\)$/,'').replace(/^Guam$/,'Guam'),k=Object.keys(CTRYPOLY).find(x=>x.toLowerCase()===String(cn).toLowerCase())||Object.keys(CTRYPOLY).find(x=>x.toLowerCase()===c2.toLowerCase());if(k)hit=k}}
   if(!hit)return false;
   gs.innerHTML=`<path class="ctrysel" d="${CTRYPOLY[hit]}"/>`;
   tipAt(e,`<b>${esc(hit.toUpperCase())}</b>Country boundary<i>Double-tap shows the country · single tap shows the FIR · outline approximate</i>`);clearTimeout(tt);tt=setTimeout(hide,12000);return true}
