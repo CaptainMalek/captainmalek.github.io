@@ -118,7 +118,8 @@ async function cmap(layer) {
   if (CMAP[layer] !== undefined) return CMAP[layer];
   CMAP[layer] = null;
   try {
-    const r = await fetch(`https://gibs.earthdata.nasa.gov/colormaps/v1.3/${layer}.xml`, { headers: UA, signal: AbortSignal.timeout(8000) });
+    const name = /Band13/.test(layer) ? 'Clean_Longwave_Infrared_Window_Band' : layer;   // GOES and Himawari band 13 share this colour map
+    const r = await fetch(`https://gibs.earthdata.nasa.gov/colormaps/v1.3/${name}.xml`, { headers: UA, signal: AbortSignal.timeout(8000) });
     if (!r.ok) return null;
     const t = await r.text(), list = [];
     for (const e of t.matchAll(/<ColorMapEntry\b[^>]*>/g)) {
@@ -173,7 +174,7 @@ async function sat(q, res) {
       }
     }
   }));
-  if (q.debug) return res.status(200).json({ used, errs, w, h, b, sizes });
+  if (q.debug) return res.status(200).json({ used, errs, w, h, b, sizes, cmaps: Object.fromEntries(Object.entries(CMAP).map(([k, v]) => [k, v ? v.size : String(v)])) });
   res.setHeader('Content-Type', 'image/png'); res.setHeader('Cache-Control', 'public, max-age=120, s-maxage=300');
   res.setHeader('X-Sources', used.join(',')); if (errs.length) res.setHeader('X-Errors', errs.join('; ').slice(0, 300));
   res.setHeader('Access-Control-Expose-Headers', 'X-Source, X-Sources, X-Errors');
