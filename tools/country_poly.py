@@ -1,5 +1,5 @@
 """Build tools/country_poly.json: one SVG outline per country (map units of the mBrief projection), from world-atlas countries-50m (Natural Earth, public domain).
-Usage: python3 country_poly.py countries-50m.json"""
+Usage: python3 country_poly.py countries-50m.json  and  python3 country_poly.py countries-110m.json country_poly_110.json (coarse outlines for countries away from the route)"""
 import json,math,sys,os
 t=json.load(open(sys.argv[1]))
 sx,sy=t['transform']['scale'];tx,ty=t['transform']['translate']
@@ -39,5 +39,5 @@ for g in t['objects']['countries']['geometries']:
             if len(s)<4:continue
             d+='M'+'L'.join('%d %d'%(round(x),round(y)) for x,y in s)+'Z'
     if d:out[name]=out.get(name,'')+d
-p=os.path.join(os.path.dirname(os.path.abspath(__file__)),'country_poly.json')
+p=os.path.join(os.path.dirname(os.path.abspath(__file__)),sys.argv[2] if len(sys.argv)>2 else 'country_poly.json')
 json.dump(out,open(p,'w'),separators=(',',':'),ensure_ascii=False);print(len(out),'countries',os.path.getsize(p)//1024,'KB')

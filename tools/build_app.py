@@ -62,6 +62,8 @@ def page(src,date=''):
             for k,d in json.load(open(os.path.join(T,'country_poly.json'))).items():
                 n=[int(v) for v in re.findall(r'-?\d+',d)];X=n[0::2];Y=n[1::2]
                 if max(X)>=bx[0] and min(X)<=bx[2] and max(Y)>=bx[1] and min(Y)<=bx[3]:CP[k]=d
+            if os.path.exists(os.path.join(T,'country_poly_110.json')):   # coarse outline for every other country
+                for k,d in json.load(open(os.path.join(T,'country_poly_110.json'))).items():CP.setdefault(k,d)
             fir+='var CTRYPOLY='+json.dumps(CP,separators=(',',':'),ensure_ascii=False)+';\n'
     if os.path.exists(os.path.join(T,'runways.json')):
         RW=json.load(open(os.path.join(T,'runways.json')));ids=set(re.findall(r'"c":\s*"([A-Z0-9]{4})"',h))
