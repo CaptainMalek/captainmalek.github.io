@@ -28,6 +28,7 @@ body[data-view]:not([data-view=map])>:not(.keep):not(script):not(style){display:
 .mbg{display:grid;gap:12px}.g2{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:860px){.g2,.g3{grid-template-columns:1fr}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .cd{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.verd{display:none!important}   /* weather verdicts: shown on the Dashboard (read from here), not repeated on the map */
 #read>div>span:first-child{display:block;margin-bottom:3px;font:800 12px Inter,-apple-system,system-ui,sans-serif;letter-spacing:.11em;text-transform:uppercase;color:var(--gold)}
 .cd h3{margin:0 0 12px;font:800 13.5px Inter,-apple-system,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}.tiles div{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.tiles small{display:block;font:700 11px Inter,-apple-system,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}.tiles b{display:block;margin-top:4px;font:600 22px "JetBrains Mono",ui-monospace,Menlo,monospace;color:var(--ink)}.tiles sup{font-size:12px;color:var(--gold);margin-left:2px}
