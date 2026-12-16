@@ -16,10 +16,10 @@ def ring(ix):
     return out
 K=math.cos(32*math.pi/180)
 P=lambda lo,la:((lo-27)*K*10,-la*10)
-NAMES={'United Arab Emirates':'UAE','United States of America':'United States','Dem. Rep. Congo':'DR Congo','Central African Rep.':'Central African Republic','Bosnia and Herz.':'Bosnia and Herzegovina','Dominican Rep.':'Dominican Republic','S. Sudan':'South Sudan','Eq. Guinea':'Equatorial Guinea','W. Sahara':'Western Sahara',"Côte d'Ivoire":"Côte d'Ivoire",'N. Cyprus':'Northern Cyprus','Solomon Is.':'Solomon Islands','Fr. S. Antarctic Lands':'French Southern Lands'}
+NAMES={'United States of America':'United States','Dem. Rep. Congo':'DR Congo','Central African Rep.':'Central African Republic','Bosnia and Herz.':'Bosnia and Herzegovina','Dominican Rep.':'Dominican Republic','S. Sudan':'South Sudan','Eq. Guinea':'Equatorial Guinea','W. Sahara':'Western Sahara',"Côte d'Ivoire":"Côte d'Ivoire",'N. Cyprus':'Northern Cyprus','Solomon Is.':'Solomon Islands','Fr. S. Antarctic Lands':'French Southern Lands'}
 out={}
 for g in t['objects']['countries']['geometries']:
-    name=NAMES.get(g['properties'].get('name',''),g['properties'].get('name',''))
+    name={'784':'UAE'}.get(str(g.get('id')))or NAMES.get(g['properties'].get('name',''),g['properties'].get('name',''))
     if not name:continue
     polys=g['arcs'] if g['type']=='MultiPolygon' else [g['arcs']] if g['type']=='Polygon' else []
     d=''
