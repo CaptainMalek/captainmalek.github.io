@@ -489,13 +489,13 @@ const SUBS={
  brief:()=>[['Open the briefing','b:'],0,['Weather verdicts','b:swx'],['1 · Executive summary','b:s1'],['2 · Route, fuel, weights','b:s2'],['3 · CDL and MEL','b:s3'],['4 · Departure weather','b:s4'],['5 · Arrival weather','b:s5'],['6 · En-route weather','b:s6'],['6a · Company rules','b:s6a'],['7 · Diversion ladder','b:s7'],['8 · NOTAMs','b:s8'],['9 · Alternates','b:s9'],['11 · Appendix','b:s11']],
 
 
- tools:()=>{const T=window.MB_TOOLS||[];return T.length?T.map(x=>x.sep?0:x.sec?['g',x.sec]:[x.name,'u:tools.html?t='+encodeURIComponent(x.id)]):[['g','No tools yet']]},
+ tools:()=>{const T=window.MB_TOOLS||[];return T.length?T.map(x=>x.sep?0:x.sec?['g',x.sec,x.c]:[x.name,'u:tools.html?t='+encodeURIComponent(x.id)]):[['g','No tools yet']]},
  nav:()=>{const o=[['Next waypoint','nx'],['Top of the list','#vNav']];const f=NAV.map((r,i)=>r.fir?[(r.cty?r.cty+' (':'')+r.fir.replace(/\/.*$/,'').toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase()).replace(/\b(Fir|Uir|Uae)\b/g,x=>x.toUpperCase())+(r.cty?')':''),`#nf-${i}`]:null).filter(Boolean);const p=((C.dard&&C.dard.v&&C.dard.v.pos)||[]).map(x=>['◆ '+x.n+' · '+fh(x.t),'#nd-'+x.n]);
    return o.concat(f.length?[0,['g','FIR boundaries']].concat(f):[]).concat(p.length?[0,['g','DARD decision points']].concat(p):[])}};
 const TTL={tools:'Tools',dash:'Dashboard',brief:'Briefing',map:'Map',fuel:'Times & fuel',nav:'NavLog'};
 function closeSub(){SUB.classList.remove('open');SCR.classList.remove('on');subFor=null}
 function openSub(v){const it=(SUBS[v]?SUBS[v]():[]);if(!it.length){closeSub();return}subFor=v;
- SUB.innerHTML=`<div class="hd"><b>${E(TTL[v])}</b><button title="Close" aria-label="Close">‹</button></div>`+it.map(x=>x===0?'<hr>':!x?'':x[0]==='g'?`<div class="gl">${E(x[1])}</div>`:`<a data-to="${E(x[1])}">${E(x[0])}</a>`).join('');
+ SUB.innerHTML=`<div class="hd"><b>${E(TTL[v])}</b><button title="Close" aria-label="Close">‹</button></div>`+it.map(x=>x===0?'<hr>':!x?'':x[0]==='g'?`<div class="gl"${x[2]?` style="color:${E(x[2])};font-size:12px"`:''}>${E(x[1])}</div>`:`<a data-to="${E(x[1])}">${E(x[0])}</a>`).join('');
  SUB.querySelector('.hd button').onclick=closeSub;
  SUB.querySelectorAll('a[data-to]').forEach(a=>a.onclick=()=>subGo(v,a.dataset.to));
  SUB.classList.add('open');SCR.classList.add('on')}
