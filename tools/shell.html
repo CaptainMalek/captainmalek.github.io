@@ -391,7 +391,8 @@ const ckDef=()=>at(day,hm(O.std))||tPlanTO;
 const ckDep=()=>ckOv()||ckDef();
 function ckSet(s){s=String(s).replace(/\D/g,'');if(s.length===3)s='0'+s;if(s.length!==4)return false;const h=+s.slice(0,2),m=+s.slice(2);if(h>23||m>59)return false;const ref=ckDef()||Date.now(),b=new Date(ref);let t=Date.UTC(b.getUTCFullYear(),b.getUTCMonth(),b.getUTCDate(),h,m);if(t-ref>12*36e5)t-=864e5;else if(ref-t>12*36e5)t+=864e5;try{localStorage.setItem(CDK,String(t))}catch(e){}return true}
 function ckEd(on){$('#ckIn').classList.toggle('on',on);$('#ckD').style.display=on?'none':'';if(on){const d=new Date(ckDep()||Date.now()),i=$('#ckInp');i.value=p2(d.getUTCHours())+p2(d.getUTCMinutes());i.focus();i.select()}}
-function ckTick(){if(document.body.dataset.view!=='chk'||!$('#ckU')){clearInterval(ckT);ckT=null;return}
+function ckPub(){try{localStorage.setItem('mb_std',JSON.stringify({t:ckDep(),no:F.no||'',d:F.date||''}))}catch(e){}}ckPub();
+function ckTick(){if(document.body.dataset.view!=='chk'||!$('#ckU')){clearInterval(ckT);ckT=null;return}ckPub();
  const n=new Date();$('#ckU').innerHTML=p2(n.getUTCHours())+':'+p2(n.getUTCMinutes())+'<i>:'+p2(n.getUTCSeconds())+'</i>';
  const dep=ckDep(),g=$('#ckG');$('#ckRs').hidden=ckOv()==null;
  if(dep==null){g.textContent='--:--';return}
