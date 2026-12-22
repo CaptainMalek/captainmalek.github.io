@@ -495,7 +495,7 @@ const SUBS={
 const TTL={tools:'Tools',dash:'Dashboard',brief:'Briefing',map:'Map',fuel:'Times & fuel',nav:'NavLog'};
 function closeSub(){SUB.classList.remove('open');SCR.classList.remove('on');subFor=null}
 function openSub(v){const it=(SUBS[v]?SUBS[v]():[]);if(!it.length){closeSub();return}subFor=v;
- SUB.innerHTML=`<div class="hd"><b>${E(TTL[v])}</b><button title="Close" aria-label="Close">‹</button></div>`+it.map(x=>x===0?'<hr>':!x?'':x[0]==='g'?`<div class="gl"${x[2]?` style="color:${E(x[2])};font-size:12px"`:''}>${E(x[1])}</div>`:`<a data-to="${E(x[1])}">${E(x[0])}</a>`).join('');
+ SUB.innerHTML=`<div class="hd"><b${v==='tools'?' style="color:var(--gold)"':''}>${E(TTL[v])}</b><button title="Close" aria-label="Close">‹</button></div>`+it.map(x=>x===0?'<hr>':!x?'':x[0]==='g'?`<div class="gl"${x[2]?` style="color:${E(x[2])};font-size:12px"`:''}>${E(x[1])}</div>`:`<a data-to="${E(x[1])}">${E(x[0])}</a>`).join('');
  SUB.querySelector('.hd button').onclick=closeSub;
  SUB.querySelectorAll('a[data-to]').forEach(a=>a.onclick=()=>subGo(v,a.dataset.to));
  SUB.classList.add('open');SCR.classList.add('on')}
