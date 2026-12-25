@@ -856,7 +856,8 @@ update();
 })();
 
 // ---- Lists: ICAO code and category tag in the map's category colour (the dot stays the weather colour) ----
-(function(){const KC={D:'#e2b74a',A1:'#4d9fff',A2:'#36c2c2',CA:'#ef5f6c',EA:'#b07cff'};
- function paint(root){(root||document).querySelectorAll('.tag').forEach(t=>{const k=t.textContent.trim(),c=KC[k];if(!c||t.dataset.kc===k)return;t.dataset.kc=k;t.style.color=c;t.style.borderColor=c;
-  let b=t.previousElementSibling;while(b&&b.tagName!=='B')b=b.previousElementSibling;if(b)b.style.color=c})}
+(function(){const KC={D:'#008300',A1:'#01ff00',A2:'#ffff00',CA:'#ffbf00',EA:'#ff0000'},KT={D:'#2fbf2f',A1:'#3dff3d',A2:'#ffff33',CA:'#ffbf00',EA:'#ff4d4d'};   // OM-C 12.2.2 legend colours
+ if(!document.getElementById('kcSt')){const st=document.createElement('style');st.id='kcSt';st.textContent='[data-theme=light] #pane b[data-kc]{color:inherit!important}';document.head.appendChild(st)}
+ function paint(root){(root||document).querySelectorAll('.tag').forEach(t=>{const k=t.textContent.trim(),c=KC[k];if(!c||t.dataset.kc===k)return;t.dataset.kc=k;t.style.background=c;t.style.color=k==='D'?'#fff':'#111';t.style.borderColor=c;
+  let b=t.previousElementSibling;while(b&&b.tagName!=='B')b=b.previousElementSibling;if(b){b.style.color=KT[k];b.dataset.kc=k}})}
  const pn=document.getElementById('pane');if(pn){paint(pn);new MutationObserver(()=>paint(pn)).observe(pn,{childList:true,subtree:true})}})();
