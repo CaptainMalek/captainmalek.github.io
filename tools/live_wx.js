@@ -397,12 +397,12 @@ function alItems(){const it=[];if(!LW)return it;const dest=D.wp[D.wp.length-1].n
 var alLast='';
 function alShow(){const it=alItems();let b=$('#alrt');if(!it.length){if(b)b.remove();return}
  if(!b){document.querySelector('header').insertAdjacentHTML('afterend','<div id="alrt"></div>');b=$('#alrt')}
- const canN='Notification' in window&&Notification.permission!=='granted'&&Notification.permission!=='denied';
+ const canN=lsGet('mb_set_wxnotif','1')!=='0'&&'Notification' in window&&Notification.permission!=='granted'&&Notification.permission!=='denied';
  b.innerHTML=`<b style="color:var(--bad)">⚠ ${it.length} new alert${it.length>1?'s':''}</b><ul>${it.map(x=>`<li>${esc(x.t)}</li>`).join('')}</ul><button id="alok">Seen</button>${canN?'<button id="alnt">🔔 Notify me</button>':''}`;
  $('#alok').onclick=()=>{const s=alSeen();it.forEach(x=>s.add(x.k));lsSet(ALK,JSON.stringify([...s]));alShow()};
  if(canN)$('#alnt').onclick=()=>Notification.requestPermission().then(()=>alShow());
- const sig=it.map(x=>x.k).join('|');if(sig!==alLast){const fresh=it.filter(x=>!alLast.includes(x.k));alLast=sig;
-  if(fresh.length&&'Notification' in window&&Notification.permission==='granted'){const body=fresh.map(x=>x.t).join('\n'),title=document.title.replace(/ —.*/,'')+': '+fresh.length+' new alert'+(fresh.length>1?'s':'');
+ const sig=it.map(x=>x.k).join('|');if(sig!==alLast){alLast=sig;let nt;try{nt=new Set(JSON.parse(lsGet(ALK+'_n','[]')))}catch(e){nt=new Set()}const fresh=it.filter(x=>!nt.has(x.k));fresh.forEach(x=>nt.add(x.k));lsSet(ALK+'_n',JSON.stringify([...nt]));
+  if(fresh.length&&lsGet('mb_set_wxnotif','1')!=='0'&&'Notification' in window&&Notification.permission==='granted'){const body=fresh.map(x=>x.t).join('\n'),title=document.title.replace(/ —.*/,'')+': '+fresh.length+' new alert'+(fresh.length>1?'s':'');
    (navigator.serviceWorker&&navigator.serviceWorker.ready?navigator.serviceWorker.ready.then(r=>r.showNotification(title,{body,tag:'fm-alert'})):Promise.reject()).catch(()=>{try{new Notification(title,{body})}catch(e){}})}}}
 var _alL=lwLoad;lwLoad=async function(m){await _alL(m);alShow()};
 setInterval(()=>{if(!document.hidden)alShow()},60000);

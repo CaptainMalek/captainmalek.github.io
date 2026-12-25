@@ -1,0 +1,73 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>mBrief · Settings</title><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="icon-180.png">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('fm_theme')||'dark'}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f4ef,#0b1430);--card:light-dark(#fff,#0f1b3d);--card2:light-dark(#f7f7f2,#16244d);--line:light-dark(#d8dccf,#24365f);--ink:light-dark(#16202a,#e8ecf5);--mute:light-dark(#5d6a76,#97a3c2);--gold:light-dark(#9a7418,#e2b74a);--ok:light-dark(#1d7a3a,#5fd38a);--warn:light-dark(#b85c00,#f0a641)}
+:root[data-theme=dark]{color-scheme:dark}:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:15px Inter,-apple-system,system-ui,"Segoe UI",sans-serif}
+.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+#rail{position:fixed;left:0;top:0;bottom:0;width:76px;background:#081029;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:4px;padding:max(10px,env(safe-area-inset-top)) 0 12px;z-index:50}
+#rail .lg img{width:40px;height:40px;border-radius:10px;display:block;margin:2px 0 12px}
+#rail a,#rail button{width:62px;border:0;background:none;color:#97a3c2;border-radius:12px;padding:8px 0 6px;display:flex;flex-direction:column;align-items:center;gap:3px;font:500 10.5px Inter,-apple-system,system-ui,sans-serif;cursor:pointer;text-decoration:none;text-align:center}
+#rail svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#rail .on{color:#0b1430;background:#e2b74a}#rail a.off{opacity:.35;pointer-events:none}#rail .sp{flex:1}#rail .dv{width:44px;height:1px;background:rgba(255,255,255,.14);margin:6px 0 8px}
+main{margin-left:76px;padding:16px max(2.5vw,16px) 40px}
+@media(max-width:899px){#rail{display:none}main{margin-left:0}}
+h1{margin:4px 0 2px;font:700 24px Inter,-apple-system,system-ui,sans-serif}h1 b{color:var(--gold)}.sub{color:var(--mute);font-size:13px;margin-bottom:14px}
+.cd{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.cd h3{margin:0 0 12px;font:800 13.5px Inter,-apple-system,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.mu{color:var(--mute);font-size:13px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}.tiles div{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:9px 12px}.tiles small{display:block;font:700 10.5px Inter,-apple-system,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}.tiles b{display:block;margin-top:3px;font:600 20px "JetBrains Mono",ui-monospace,Menlo,monospace}
+.tw{overflow:auto;border:1px solid var(--line);border-radius:10px}
+table.lb{border-collapse:collapse;font-size:12.5px;white-space:nowrap;min-width:100%}
+table.lb th{background:var(--card2);font:700 10px Inter,-apple-system,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);padding:6px 7px;border:1px solid var(--line);text-align:center;position:sticky;top:0}
+table.lb th.g{color:var(--gold)}
+table.lb td{padding:6px 7px;border:1px solid var(--line);text-align:right;font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+table.lb td.t{text-align:left;font-family:Inter,-apple-system,system-ui,sans-serif}
+table.lb tr.tot td{font-weight:700;background:var(--card2)}table.lb tr.tot td.t{color:var(--gold)}
+.btn{background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:8px 13px;font:600 14px Inter,-apple-system,system-ui,sans-serif;cursor:pointer}.btn.gd{background:var(--gold);color:#0b1430;border-color:var(--gold)}
+.bf{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px 14px;margin-top:10px}
+.bf label{display:flex;flex-direction:column;gap:4px;font:700 10.5px Inter,-apple-system,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.bf input{background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 9px;font:600 14px "JetBrains Mono",ui-monospace,Menlo,monospace}
+details summary{cursor:pointer;font:800 13.5px Inter,-apple-system,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);list-style:none}
+details summary::after{content:' ▸';color:var(--mute)}details[open] summary::after{content:' ▾'}
+.empty{padding:22px;text-align:center;color:var(--mute)}
+</style><script id="mbnz">(function(){var m=document.querySelector('meta[name=viewport]');if(!m){m=document.createElement('meta');m.name='viewport';document.head.appendChild(m)}m.content='width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover';["gesturestart","gesturechange","gestureend"].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault()},{passive:false})});var s=document.createElement('style');s.textContent='html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}button,a,input,select{touch-action:manipulation}';document.head.appendChild(s)})();</script></head><body>
+<nav id="rail">
+ <a class="lg" href="index.html" title="Home"><img src="icon-192.png" alt="mBrief"></a>
+ <a href="index.html"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Home</a><span class="dv"></span>
+ <a class="fl" data-v="dash" href="index.html"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</a>
+ <a class="fl" data-v="chk" href="index.html"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 8 1.5 1.5L12 7M8 14l1.5 1.5L12 13M14 8h3M14 14h3"/></svg>Checklist</a>
+ <a class="fl" data-v="map" href="index.html"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Map</a>
+ <a class="fl" data-v="nav" href="index.html"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>NavLog</a>
+ <a class="fl" data-v="fuel" href="index.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 13V9M12 2v3"/></svg>Times &amp; fuel</a>
+ <a class="fl" data-v="brief" href="index.html"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg>Briefing</a>
+ <span class="dv"></span><button type="button" id="mbtB"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3.5 17.3a1.8 1.8 0 0 0 2.5 2.5l5.8-5.8a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>Tools</button>
+ <span class="dv"></span><a href="logbook.html"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg>Logbook</a>
+ <span class="sp"></span>
+ <a class="on" href="settings.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</a>
+ <button id="th"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>Day / night</button>
+</nav>
+<main>
+ <h1><b>m</b>Brief Settings</h1>
+ <div class="sub">Kept on this device</div>
+ <style>.st{max-width:640px}.st .gt{font:600 11px Inter,-apple-system,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:18px 4px 8px}
+ .st .grp{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}.st .row{display:flex;align-items:center;gap:14px;padding:14px 16px;border-bottom:1px solid var(--line)}.st .row:last-child{border-bottom:0}
+ .st .row .tx{flex:1}.st .row b{display:block;font-weight:600}.st .row small{color:var(--mute);font-size:13px;line-height:1.4}
+ .sw{position:relative;width:52px;height:31px;flex:none}.sw input{opacity:0;width:0;height:0}.sw i{position:absolute;inset:0;border-radius:31px;background:#5a6070;transition:.2s;cursor:pointer}.sw i:before{content:"";position:absolute;width:27px;height:27px;left:2px;top:2px;border-radius:50%;background:#fff;transition:.2s}.sw input:checked+i{background:#34c759}.sw input:checked+i:before{transform:translateX(21px)}
+ .st .btn2{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:9px;padding:8px 12px;font:600 13px Inter,-apple-system,system-ui,sans-serif;cursor:pointer}</style>
+ <div class="st">
+  <div class="gt">Notifications</div>
+  <div class="grp">
+   <div class="row"><div class="tx"><b>Weather alerts</b><small>New SIGMET on the route, new TAF or bad METAR at the destination, alternates or nearest field. Off = no pop-ups; the alerts still show inside the map.</small></div><label class="sw"><input type="checkbox" id="sWx"><i></i></label></div>
+   <div class="row"><div class="tx"><b>Time marker alarms</b><small>Pop-ups for the countdowns you set in Tools → TIME MARKERS.</small></div><label class="sw"><input type="checkbox" id="sTm"><i></i></label></div>
+   <div class="row"><div class="tx"><b>Clear old alerts</b><small>Marks every alert so far as seen, so none of them pop up again.</small></div><button class="btn2" id="sClr">Clear</button></div>
+   <div class="row"><div class="tx"><b>iPad permission</b><small id="sPerm"></small></div></div>
+  </div>
+ </div>
+</main>
+<script>
+// flight screens open the last flight you had open open the last flight you had open
+(()=>{let f='';try{f=localStorage.getItem('mb_lastflight')||''}catch(e){}document.querySelectorAll('#rail a.fl').forEach(a=>{if(f)a.href='flight.html?f='+encodeURIComponent(f)+'&view='+a.dataset.v;else{a.classList.add('off');a.title='Open a flight from Home first'}})})();
+(()=>{const R=document.documentElement;document.getElementById('th').onclick=()=>{R.dataset.theme=R.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('fm_theme',R.dataset.theme)}catch(e){}}})();
+</script><script src="lib/tools.js"></script><script>(function(){var g=function(k){try{return localStorage.getItem(k)}catch(e){return null}},p=function(k,v){try{localStorage.setItem(k,v)}catch(e){}};var w=document.getElementById("sWx"),t=document.getElementById("sTm");w.checked=g("mb_set_wxnotif")!=="0";t.checked=g("mb_set_tmnotif")!=="0";w.onchange=function(){p("mb_set_wxnotif",w.checked?"1":"0")};t.onchange=function(){p("mb_set_tmnotif",t.checked?"1":"0")};document.getElementById("sClr").onclick=function(){var n=0;for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf("fm_alerts_")===0&&k.slice(-2)!=="_n"){n++}}var ks=[];for(var j=0;j<localStorage.length;j++)ks.push(localStorage.key(j));ks.forEach(function(k){if(k.indexOf("fm_alerts_")===0&&k.slice(-2)==="_n"){var b=k.slice(0,-2),a=[],c=[];try{a=JSON.parse(g(b)||"[]")}catch(e){}try{c=JSON.parse(g(k)||"[]")}catch(e){}p(b,JSON.stringify(a.concat(c.filter(function(x){return a.indexOf(x)<0}))))}});p("mb_alerts_cleared",Date.now());this.textContent="Cleared"};var pm=("Notification" in window)?Notification.permission:"none";document.getElementById("sPerm").textContent=pm==="granted"?"Allowed. To block mBrief completely: iPad Settings → Notifications → mBrief.":pm==="denied"?"Blocked in iPad Settings (Notifications → mBrief).":"Not asked yet: mBrief will ask when you turn on alerts in the map."})();</script><script>document.getElementById("mbtB").onclick=function(){mbToolsMenu(this)}</script></body></html>
