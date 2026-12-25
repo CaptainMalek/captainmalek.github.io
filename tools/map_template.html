@@ -86,8 +86,8 @@ input[type=range]{width:100%;accent-color:var(--route);height:44px}
 <style>
 aside{background:var(--card);border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;max-height:calc(min(64vh,640px) + 160px)}
 @media(max-width:900px){aside{max-height:none}}
-.tabs{display:flex;border-bottom:1px solid var(--line)}
-.tabs button{flex:1;min-height:44px;border:0;background:none;cursor:pointer;font-weight:600;color:var(--mute);border-bottom:3px solid transparent}
+.tabs{display:flex;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:1 0 auto;min-height:44px;padding:0 10px;border:0;border-left:1px solid var(--line);background:none;cursor:pointer;font-weight:600;font-size:13.5px;white-space:nowrap;text-align:center;color:var(--mute);border-bottom:3px solid transparent}.tabs button:first-child{border-left:0}
 .tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--route)}
 .pane{overflow:auto;padding:10px 12px;flex:1}
 .row{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 4px;border-bottom:1px solid var(--line);cursor:pointer}
