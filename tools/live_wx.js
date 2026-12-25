@@ -844,7 +844,7 @@ update();
  function ctry(la,lo){const [x,y]=P(la,lo);
   if(typeof CTRYPOLY!=='undefined'){if(!CRS){CRS={};for(const k in CTRYPOLY)CRS[k]=rp(CTRYPOLY[k])}const c=hit(CTRYPOLY,CRS,x,y,false);if(c)return c}
   if(typeof FIRPOLY!=='undefined'){if(!FRS){FRS={};for(const k in FIRPOLY)FRS[k]=rp(FIRPOLY[k])}const f=hit(FIRPOLY,FRS,x,y,true);const cn=f&&((CFG.firc||{})[f]||[])[0];
-   if(cn){const AK={'North Macedonia':'Macedonia','French Polynesia':'Fr. Polynesia','French Guiana':'France','United Arab Emirates':'UAE','USA':'United States','Türkiye':'Turkey'};const c2=AK[cn]||String(cn).replace(/ \(.*\)$/,'');const k=Object.keys(TZ).concat(Object.keys(MZ)).find(x=>x.toLowerCase()===c2.toLowerCase());if(k)return k}}
+   if(cn){const AK={'North Macedonia':'Macedonia','French Polynesia':'Fr. Polynesia','French Guiana':'France','USA':'United States','Türkiye':'Turkey'};const c2=/^United Arab/.test(cn)?'UAE':AK[cn]||String(cn).replace(/ \(.*\)$/,'');const k=Object.keys(TZ).concat(Object.keys(MZ)).find(x=>x.toLowerCase()===c2.toLowerCase());if(k)return k}}
   return null}
  const ZC={};
  function zoneAt(la,lo){const key=la.toFixed(1)+','+lo.toFixed(1);if(key in ZC)return ZC[key];const c=ctry(la,lo);const z=c?(MZ[c]?MZ[c](la,lo):TZ[c]):null;return ZC[key]=z?{z,c}:{z:null,c:null,naut:Math.round(lo/15)}}
