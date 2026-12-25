@@ -254,7 +254,7 @@ function alongTrack(la,lo){let best=null;for(const r of D.prof){const d=gc(la,lo
 let gDog=null;function gpsMsg(h){const b=$('#gpsbar');b.hidden=false;b.innerHTML=h}
 // A Wi-Fi-only iPad (or the aircraft Wi-Fi) reports a network position: fixed on the ground station, accuracy in km. Do not use it: fall back to the clock position.
 function gpsFix(p){const c=p.coords;if((c.accuracy||0)>3000){const km=Math.round(c.accuracy/1000);gpsStop();if(!cOn)$('#clkb').click();
-  $('#gpsbar').insertAdjacentHTML('beforeend',`<br><b style="color:var(--warn)">GPS not used:</b> the iPad gave a network position (±${km} km), not a real GPS fix. On board this comes from the aircraft Wi-Fi and stays on one spot. A Wi-Fi-only iPad has no GPS receiver: use CLK, or an external Bluetooth GPS.`);return}
+  $('#gpsbar').insertAdjacentHTML('beforeend',`<br><b style="color:var(--warn)">GPS not used:</b> the iPad gave an approximate position (±${km} km), not a GPS fix. Check Settings › Privacy &amp; Security › Location Services › Safari Websites: <i>While Using</i> and <b>Precise Location on</b>. Then keep the iPad near a window for a few minutes and press GPS again. (Without a GPS fix the iPad uses the aircraft Wi-Fi location, which stays on one spot.)`);return}
  G={la:c.latitude,lo:c.longitude,alt:c.altitude,acc:c.accuracy||0,hdg:(c.heading!=null&&!isNaN(c.heading)&&c.speed>20)?c.heading:null,spd:c.speed,time:p.timestamp};
  const a=alongTrack(G.la,G.lo);T=Math.max(0,Math.min(EMAX,Math.round(a.t)));$('#eet').value=T;
  const gs=c.speed!=null?Math.round(c.speed*1.94384)+' kt':'—';
