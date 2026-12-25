@@ -135,7 +135,7 @@ body[data-view=map] #m2{display:block;position:fixed;left:0;right:0;top:var(--m2
 #m2Bot .ctl{padding:4px 0}
 #m2Bot #morab{margin:0!important;border:0!important;padding:2px 0 0!important;background:none!important}
 #m2 .legend{display:none}
-#m2 .zb{gap:5px;flex-wrap:wrap-reverse;align-content:flex-start;overflow:visible;scrollbar-width:none}#m2 .zb::-webkit-scrollbar{display:none}#m2 .zb button{width:40px;height:var(--zbh,40px);flex:none}@media(max-height:700px){#m2 .zb{gap:4px}#m2 .zb button{width:36px;font-size:15px}}
+#m2 .zb{gap:4px;flex-wrap:nowrap;overflow:visible;scrollbar-width:none}#m2 .zb::-webkit-scrollbar{display:none}#m2 .zb button{width:40px;height:var(--zbh,40px);flex:none}@media(max-height:700px){#m2 .zb{gap:4px}#m2 .zb button{width:36px;font-size:15px}}
 /* Map 2: airport dots in their OM-C category colour (the weather word is written under the code) */
 #m2 .pin[data-k=D]{fill:#e2b74a}#m2 .pin[data-k=A1]{fill:#4d9fff}#m2 .pin[data-k=A2]{fill:#36c2c2}#m2 .pin[data-k=CA]{fill:#ef5f6c}#m2 .pin[data-k=EA]{fill:#b07cff}#m2 .pin.x{fill:none!important}
 #m2Key{display:flex;flex-wrap:wrap;gap:4px 12px;font:600 11.5px Inter,system-ui,sans-serif;color:var(--mute);padding:4px 0 2px}#m2Key i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
@@ -449,8 +449,8 @@ function m2size(){if(!m2on)return;const t=$('#mbTop');M2.style.setProperty('--m2
  const tb=$('#mbTabs');M2.style.setProperty('--m2b',(tb&&getComputedStyle(tb).display!=='none'?tb.offsetHeight:0)+'px');
  M2.style.setProperty('--m2th',($('#m2Top').offsetHeight+22)+'px');M2.style.setProperty('--m2bh',($('#m2Bot').offsetHeight+22)+'px');
  // place the button column exactly between the top boxes and the bottom panel (measured on screen); if it is too short the buttons wrap into a second column
- const zb=M2.querySelector('.zb'),op=zb&&zb.offsetParent,tp=$('#m2Top'),bt=$('#m2Bot');if(zb&&op&&tp&&bt){const o=op.getBoundingClientRect(),t=tp.getBoundingClientRect(),b=bt.getBoundingClientRect();zb.style.top=Math.max(8,t.bottom-o.top+10)+'px';zb.style.bottom=Math.max(8,o.bottom-b.top+10)+'px';
-  const n=[...zb.children].filter(e=>e.offsetParent).length||1,h=zb.clientHeight;zb.style.setProperty('--zbh',Math.max(30,Math.min(40,Math.floor((h-5*(n-1))/n)))+'px')}}
+ const zb=M2.querySelector('.zb'),op=zb&&zb.offsetParent,tp=$('#m2Top'),bt=$('#m2Bot');if(zb&&op&&tp&&bt){const o=op.getBoundingClientRect(),t=tp.getBoundingClientRect(),b=bt.getBoundingClientRect();const zl=zb.getBoundingClientRect().left-6;let tb=o.top;tp.querySelectorAll('*').forEach(e=>{const r=e.getBoundingClientRect();if(r.height&&r.width&&r.right>zl&&r.bottom>tb&&getComputedStyle(e).visibility!=='hidden')tb=r.bottom});zb.style.top=Math.max(8,tb-o.top+10)+'px';zb.style.bottom=Math.max(8,o.bottom-b.top+10)+'px';
+  const n=[...zb.children].filter(e=>e.offsetParent).length||1,h=zb.clientHeight;zb.style.setProperty('--zbh',Math.max(24,Math.min(40,Math.floor((h-4*(n-1))/n)))+'px')}}
 // keep the map button column between the top boxes and the bottom panel whenever either changes size (panel open, CLK/GPS bars, details)
 let m2ro=null;function m2watch(){if(m2ro||typeof ResizeObserver==='undefined')return;try{m2ro=new ResizeObserver(()=>m2size());['#m2Top','#m2Bot'].forEach(q=>{const e=$(q);if(e)m2ro.observe(e)})}catch(e){}}
 function m2mv(el,to,first){if(!el||el.closest('#m2'))return;const c=document.createComment('m2');el.parentNode.insertBefore(c,el);m2ph.push([c,el]);first?to.prepend(el):to.appendChild(el)}
