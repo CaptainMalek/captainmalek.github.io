@@ -135,7 +135,7 @@ body[data-view=map] #m2{display:block;position:fixed;left:0;right:0;top:var(--m2
 #m2Bot .ctl{padding:4px 0}
 #m2Bot #morab{margin:0!important;border:0!important;padding:2px 0 0!important;background:none!important}
 #m2 .legend{display:none}
-#m2 .zb{gap:5px;flex-wrap:nowrap;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}#m2 .zb::-webkit-scrollbar{display:none}#m2 .zb button{width:40px;height:40px;flex:none}@media(max-height:700px){#m2 .zb{gap:4px}#m2 .zb button{width:36px;height:34px;font-size:15px}}
+#m2 .zb{gap:5px;flex-wrap:nowrap;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}#m2 .zb::-webkit-scrollbar{display:none}#m2 .zb button{width:40px;height:auto;flex:1 1 40px;max-height:40px;min-height:28px}@media(max-height:700px){#m2 .zb{gap:4px}#m2 .zb button{width:36px;font-size:15px}}
 /* Map 2: airport dots in their OM-C category colour (the weather word is written under the code) */
 #m2 .pin[data-k=D]{fill:#e2b74a}#m2 .pin[data-k=A1]{fill:#4d9fff}#m2 .pin[data-k=A2]{fill:#36c2c2}#m2 .pin[data-k=CA]{fill:#ef5f6c}#m2 .pin[data-k=EA]{fill:#b07cff}#m2 .pin.x{fill:none!important}
 #m2Key{display:flex;flex-wrap:wrap;gap:4px 12px;font:600 11.5px Inter,system-ui,sans-serif;color:var(--mute);padding:4px 0 2px}#m2Key i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
