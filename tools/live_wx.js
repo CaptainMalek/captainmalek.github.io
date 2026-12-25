@@ -215,7 +215,10 @@ function dvShow(){tab='div';document.querySelectorAll('.tabs button').forEach(b=
  $('#pane').innerHTML=`<h3>Divert from ${c.gps?'GPS position':'planned position at EET '+fmt(T)}</h3><p class="k" style="margin-top:0">${Math.abs(c.la).toFixed(2)}${c.la>=0?'N':'S'} ${Math.abs(c.lo).toFixed(2)}${c.lo>=0?'E':'W'} · times at ${Math.round(gs)} kt ${gsG?'GPS ground speed':'planned ground speed'} · direct great circle, true bearings, no descent or approach allowance. Exclusions applied. Tap a field for full weather and NOTAMs.</p>${rows}`;
  const b=$('#dvb');if(b)b.classList.add('on')}
 $('#pane').addEventListener('click',e=>{const r=e.target.closest('.dvr');if(r)choose(r.dataset.c)});
-zbBtn('dvb','DIV','Divert: nearest fields from your position',()=>{dvShow();const p=$('#pane');p.scrollTop=0;if(innerWidth<=900)p.scrollIntoView({behavior:'smooth',block:'start'})});
+// DIV toggles: on = diversion list (nearest fields from your position) in the Flight info panel, opened; off = back to Nearest, panel closed again
+zbBtn('dvb','DIV','Divert: nearest fields from your position',()=>{const b=$('#dvb'),m2=document.getElementById('m2'),h=document.getElementById('m2H');
+ if(b&&b.classList.contains('on')){b.classList.remove('on');setTab('near');if(m2&&m2.classList.contains('dr')&&h&&b.dataset.op)h.click();delete b.dataset.op;return}
+ dvShow();const p=$('#pane');p.scrollTop=0;if(m2&&h&&!m2.classList.contains('dr')){h.click();if(b)b.dataset.op=1}else if(innerWidth<=900)p.scrollIntoView({behavior:'smooth',block:'start'})});
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{const d=$('#dvb');if(d)d.classList.remove('on')}));
 
 // ---- 5. Traffic coloured by height relative to you ----
