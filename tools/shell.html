@@ -211,6 +211,8 @@ const zDT=()=>FA().dTrip;
 const zFr=r=>{if(!NAV.length)return 1;const r0=NAV[0].r,rl=NAV[NAV.length-1].r;return r0>rl?Math.max(0,Math.min(1,(r-rl)/(r0-rl))):1};
 // change to the plan fuel on board at a NavLog point: takeoff fuel change, less the trip change burnt so far (in proportion along the route)
 const zAdj=r=>{const A=FA();return A.ch?A.dTof-A.dTrip*(1-zFr(r)):0};window.mbFobAdj=zAdj;
+// NavLog FOB entries for the map's fuel log: placed at the waypoint's planned EET (so REMF is the waypoint's), time shown = ATA if entered
+window.mbNavFob=()=>{const t0=tTO(),o=[];NAV.forEach((r,i)=>{const f=parseFloat(String(ST['n'+i]||'').replace(',','.'));if(!(f>0))return;const a=hm(ST['a'+i]);o.push({t:r.t,f,n:r.n,z:a!=null?ST['a'+i]+'Z':fz(t0+r.t*6e4)+'Z'})});return o};
 const sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1);
 function zWts(){const z=zfw(),A=FA(),w=O.wts||{};if(!z&&!A.ch)return null;const zw=z?z.a:w.EZFW;if(zw==null)return null;const fto=ST.fto!=null&&ST.fto!==''?+ST.fto:A.tof,tow=zw+fto,lw=tow-A.trip;return{z:z||{a:zw,d:0,dt:0},tow,lw,fto,w,A}}
 // theme: night by default, shared with the Flights page

@@ -306,22 +306,28 @@ function moraBar(){if(MW.length<3)return;let b=$('#morab');if(!b){$('.ctl').inse
 
 // ---- 3. Fuel log ----
 const FLK='fm_fuel_'+(document.documentElement.dataset.fdate||'')+'_'+D.TO;
-function flGet(){try{return JSON.parse(lsGet(FLK,'[]'))||[]}catch(e){return[]}}
+function flRaw(){try{return JSON.parse(lsGet(FLK,'[]'))||[]}catch(e){return[]}}
+// EET of an entry from its clock time, so entries stay right after the actual take-off time is entered or changed
+function flEet(e){const m=/^(\d\d)(\d\d)Z$/.exec(e.z||'');if(!m)return e.t;let t=(+m[1])*60+(+m[2])-(typeof cTO==='number'?cTO:D.TO);while(t<-180)t+=1440;while(t>1260)t-=1440;return t}
+function flGet(){const L=flRaw().map((e,i)=>Object.assign({},e,{t:flEet(e),i}));
+ const nv=window.mbNavFob?window.mbNavFob():[];nv.forEach(n=>{if(!L.some(e=>Math.abs(e.t-n.t)<2&&Math.abs(e.f-n.f)<0.05))L.push({t:n.t,f:n.f,z:n.z,nav:n.n})});return L}
 const XF=CFG.xf!=null?CFG.xf:0,RF=D.prof[D.prof.length-1].r,FRF=CFG.frf!=null?CFG.frf:null;
-function flExp(t){return at(Math.max(0,Math.min(EMAX,t))).r+XF}
+const flAdj=r=>window.mbFobAdj?window.mbFobAdj(r):0;   // actual ZFW / actual fuel figures (Dashboard)
+function flRem(t){return at(Math.max(0,Math.min(EMAX,t))).r}
+function flExp(t){const r=flRem(t);return r+XF+flAdj(r)}
 function flShow(){tab='fuel';document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t==='fuel'));
  const L=flGet().sort((a,b)=>a.t-b.t);let proj='';
- if(L.length){const l=L[L.length-1],dl=l.f-flExp(l.t);let rate=0;if(L.length>1){const f=L[0],df=f.f-flExp(f.t);if(l.t-f.t>=10)rate=(dl-df)/(l.t-f.t)}
-  const land=RF+XF+dl+rate*(EMAX-l.t);
-  proj=`<p style="margin:8px 0"><b>Projected landing fuel: ${land.toFixed(1)} t</b> (plan ${(RF+XF).toFixed(1)} t with contingency and extra unused). Now ${dl>=0?'+':''}${dl.toFixed(1)} t vs plan${L.length>1&&rate?`, trend ${rate>0?'+':''}${(rate*60).toFixed(2)} t/h`:''}.<br><span class="k">Alternate + final reserve (OFP REMF at destination): ${RF.toFixed(1)} t${FRF!=null?` · final reserve ${FRF.toFixed(1)} t`:''}.${land<RF+1&&land>=RF?' <b style="color:var(--bad)">Projected within 1 t of it.</b>':''}</span></p>`+
+ if(L.length){const l=L[L.length-1],dl=l.f-flExp(l.t);let rate=0;if(L.length>1){const f=L[0],df=f.f-flExp(f.t);if(l.t-f.t>=20)rate=(dl-df)/(l.t-f.t)}
+  const PL=RF+XF+flAdj(RF),land=PL+dl+rate*Math.max(0,EMAX-l.t);
+  proj=`<p style="margin:8px 0"><b>Projected landing fuel: ${land.toFixed(1)} t</b> (plan ${PL.toFixed(1)} t with contingency and extra unused${Math.abs(flAdj(RF))>=0.05?', revised for the Dashboard fuel figures':''}). Now ${dl>=0?'+':''}${dl.toFixed(1)} t vs plan${L.length>1&&rate?`, trend ${rate>0?'+':''}${(rate*60).toFixed(2)} t/h`:''}.<br><span class="k">Alternate + final reserve (OFP REMF at destination): ${RF.toFixed(1)} t${FRF!=null?` · final reserve ${FRF.toFixed(1)} t`:''}.${land<RF+1&&land>=RF?' <b style="color:var(--bad)">Projected within 1 t of it.</b>':''}</span></p>`+
   (land<RF?`<p style="margin:6px 0;padding:6px 8px;border-left:4px solid ${FRF!=null&&land<FRF+1?'var(--bad)':'var(--warn)'};background:var(--card)"><b>Projected landing fuel below alternate + final reserve.</b> Continue to the destination only if a safe landing can be made at two different aerodromes with at least final reserve fuel (OM-A 8.3.7.2.1); otherwise consider speed/CI, directs, a better FL or a closer alternate (8.3.7.1).`+
    (FRF!=null&&land<FRF+1?`<br><b style="color:var(--bad)">Near final reserve (${FRF.toFixed(1)} t).</b> When committed to land and any change could mean landing below FRF: declare <b>MINIMUM FUEL</b> (8.3.7.4). If the fuel at the nearest aerodrome where a safe landing can be made would be below FRF: <b>MAYDAY MAYDAY MAYDAY FUEL</b> (8.3.7.5).`:'')+`</p>`:'')}
- $('#pane').innerHTML=`<div class="fl"><h3>Fuel log</h3><p class="k" style="margin-top:0">Enter fuel on board. It is logged at the current EET ${fmt(T)} (${zt(T)}) — GPS, clock or slider — and compared with OFP REMF + ${XF.toFixed(1)} t (contingency and extra fuel).</p>
+ $('#pane').innerHTML=`<div class="fl"><h3>Fuel log</h3><p class="k" style="margin-top:0">Enter fuel on board. It is logged at the current EET ${fmt(T)} (${zt(T)}) — GPS, clock or slider — Diff = FOB minus OFP REMF (as in the NavLog). The projection compares with the plan FOB: REMF + ${XF.toFixed(1)} t contingency and extra${Math.abs(flAdj(RF))>=0.05?', revised for the Dashboard fuel figures':''}. NavLog FOB entries are included.</p>
  <input id="flin" inputmode="decimal" placeholder="FOB t"> <button id="flgo">Log at ${fmt(T)}</button>${proj}
- <table><tr><th>Time</th><th>EET</th><th>FOB</th><th>Plan</th><th>Diff</th><th></th></tr>${L.map((e,i)=>{const x=flExp(e.t),df=e.f-x;return `<tr><td>${esc(e.z)}</td><td>${fmt(e.t)}</td><td>${e.f.toFixed(1)}</td><td>${x.toFixed(1)}</td><td style="color:${df<-0.5?'var(--bad)':df>0.5?'var(--ok)':'inherit'}">${df>=0?'+':''}${df.toFixed(1)}</td><td><a href="#" data-del="${i}">✕</a></td></tr>`}).join('')}</table>
+ <table><tr><th>Time</th><th>EET</th><th>FOB</th><th>REMF</th><th>Diff</th><th></th></tr>${L.map(e=>{const x=flRem(e.t),df=e.f-x;return `<tr><td>${esc(e.z||'')}${e.nav?' <span class="k">'+esc(e.nav)+'</span>':''}</td><td>${fmt(e.t)}</td><td>${e.f.toFixed(1)}</td><td>${x.toFixed(1)}</td><td style="color:${df<0?'var(--bad)':'var(--ok)'}">${df>=0?'+':''}${df.toFixed(1)}</td><td>${e.nav?'':`<a href="#" data-del="${e.i}">✕</a>`}</td></tr>`}).join('')}</table>
  <p class="k">Saved on this device only, for this flight.</p></div>`;
- $('#flgo').onclick=()=>{const v=parseFloat(($('#flin').value||'').replace(',','.'));if(!(v>0&&v<400))return;const L2=flGet();L2.push({t:T,f:v,z:(gOn&&G)||cOn?new Date().toISOString().slice(11,16).replace(':','')+'Z':zt(T)});lsSet(FLK,JSON.stringify(L2));flShow()};
- $('#pane').querySelectorAll('[data-del]').forEach(a=>a.onclick=ev=>{ev.preventDefault();const L2=flGet().sort((a,b)=>a.t-b.t);L2.splice(+a.dataset.del,1);lsSet(FLK,JSON.stringify(L2));flShow()})}
+ $('#flgo').onclick=()=>{const v=parseFloat(($('#flin').value||'').replace(',','.'));if(!(v>0&&v<400))return;const L2=flRaw();L2.push({t:T,f:v,z:(gOn&&G)||cOn?new Date().toISOString().slice(11,16).replace(':','')+'Z':zt(T)});lsSet(FLK,JSON.stringify(L2));flShow()};
+ $('#pane').querySelectorAll('[data-del]').forEach(a=>a.onclick=ev=>{ev.preventDefault();const L2=flRaw();L2.splice(+a.dataset.del,1);lsSet(FLK,JSON.stringify(L2));flShow()})}
 (function(){const tb=document.querySelector('.tabs');if(!tb)return;const b=document.createElement('button');b.setAttribute('role','tab');b.dataset.t='fuel';b.textContent='Fuel';b.setAttribute('aria-selected','false');tb.appendChild(b);
  b.addEventListener('click',()=>{flShow();const d=$('#dvb');if(d)d.classList.remove('on')})})();
 
