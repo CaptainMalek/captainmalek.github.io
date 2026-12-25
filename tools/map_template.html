@@ -51,7 +51,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:12px;padding:0 m
 .pin.x{fill:none!important;stroke:var(--none);stroke-dasharray:2 2}
 .pin.sel{stroke:var(--ink);stroke-width:3}
 .lbl{fill:var(--ink);paint-order:stroke;stroke:var(--sea);stroke-width:3px;vector-effect:non-scaling-stroke;stroke-linejoin:round;font-family:ui-monospace,Menlo,Consolas,monospace;pointer-events:none}
-.wpl{fill:var(--route);paint-order:stroke;stroke:var(--sea);stroke-width:3px;vector-effect:non-scaling-stroke;stroke-linejoin:round;font-family:ui-monospace,Menlo,Consolas,monospace;pointer-events:none}
+.wptri{fill:var(--ink);stroke:var(--sea);stroke-width:1.5px;vector-effect:non-scaling-stroke;pointer-events:none}.wpl{font-weight:800;letter-spacing:.02em;fill:var(--ink);paint-order:stroke;stroke:var(--sea);stroke-width:3px;vector-effect:non-scaling-stroke;stroke-linejoin:round;font-family:ui-monospace,Menlo,Consolas,monospace;pointer-events:none}
 .zb{position:absolute;right:10px;top:10px;bottom:10px;display:flex;flex-direction:column;flex-wrap:wrap-reverse;align-content:flex-start;gap:6px;pointer-events:none}.zb>*{pointer-events:auto}
 .zb button{width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:20px;cursor:pointer}
 .legend{position:absolute;left:10px;bottom:10px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:13px;display:flex;flex-wrap:wrap;gap:4px 12px;max-width:calc(100% - 20px)}
@@ -173,12 +173,12 @@ function labels(k){const fs=11*k,cw=0.62*fs,hh=fs*1.1;let h='';
  const pins=D.apts.map(a=>P(a.la,a.lo)),rp=10*k,boxes=[];
  const hitPin=(x0,y0,x1,y1)=>pins.some(([px,py])=>px+rp>x0&&px-rp<x1&&py+rp>y0&&py-rp<y1);
  const hitBox=(x0,y0,x1,y1)=>boxes.some(b=>b[0]<x1&&b[2]>x0&&b[1]<y1&&b[3]>y0);
- function put(cls,x,y,txt){const w=txt.length*cw,g=8*k;
+ function put(cls,x,y,txt,sc){sc=sc||1;const w=txt.length*cw*sc,g=10*k*sc;
   const opts=[[x+g,y+hh*0.35,'start'],[x-g,y+hh*0.35,'end'],[x,y-g,'middle'],[x,y+g+hh*0.75,'middle']];
   for(const[tx,ty,an]of opts){const x0=an==='start'?tx:an==='end'?tx-w:tx-w/2,x1=x0+w,y0=ty-hh*0.8,y1=ty+hh*0.2;
-   if(!hitPin(x0,y0,x1,y1)&&!hitBox(x0,y0,x1,y1)){boxes.push([x0,y0,x1,y1]);h+=`<text class="${cls}" x="${tx}" y="${ty}" text-anchor="${an}" font-size="${fs}">${esc(txt)}</text>`;return}}}
+   if(!hitPin(x0,y0,x1,y1)&&!hitBox(x0,y0,x1,y1)){boxes.push([x0,y0,x1,y1]);h+=`<text class="${cls}" x="${tx}" y="${ty}" text-anchor="${an}" font-size="${fs*sc}">${esc(txt)}</text>`;return}}}
  const AP=new Set(D.apts.map(a=>a.c));
- D.wp.filter(w=>WPL.includes(w.n)&&!AP.has(w.n)).forEach(w=>{const[x,y]=P(w.la,w.lo);put('wpl',x,y,w.n)});
+ D.wp.filter(w=>WPL.includes(w.n)&&!AP.has(w.n)).forEach(w=>{const[x,y]=P(w.la,w.lo),t=8*k;h+=`<path class="wptri" d="M${x} ${y-t}L${x+t*0.9} ${y+t*0.6}L${x-t*0.9} ${y+t*0.6}Z"/>`;boxes.push([x-t,y-t,x+t,y+t*0.6]);put('wpl',x,y,w.n,1.2)});
  const M2=document.body.dataset.view==='map';   // map view: code, then the weather word under it in its colour
  const WW={ok:['WX OK','var(--ok)'],warn:['WX CAUTION','var(--warn)'],bad:['WX ADVERSE','var(--bad)'],none:['WX NO TAF','var(--none)']};
  function put2(x,y,a){const fs=13*k,cw=0.62*fs,hh=fs*1.1;const ex=a.x&&!CFG.xw[a.c],w0=WW[a.wx]||WW.none,word=ex?'EXCLUDED':w0[0],wc=ex?'var(--none)':w0[1],w=Math.max(a.c.length,word.length*0.82)*cw,g=11*k,H2=hh*2.25;
