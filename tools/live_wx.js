@@ -801,6 +801,7 @@ update();
   tipAt(e,`<b>${esc(hit.toUpperCase())}</b>Country boundary<i>Double-tap shows the country · single tap shows the FIR · outline approximate</i>`);clearTimeout(tt);tt=setTimeout(hide,12000);return true}
  svg.addEventListener('pointerup',e=>{if(moved)return;const t=document.elementFromPoint(e.clientX,e.clientY);
   if(!t||(t.closest&&t.closest('[data-c],.area,#dp,text,button,a,.pin'))||(t.classList&&(t.classList.contains('area')||t.classList.contains('pin'))))return;
+  if(typeof pinNear==='function'&&pinNear(e.clientX,e.clientY))return;
   const m=gfir.getScreenCTM();if(!m)return;const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(m.inverse());
   const now=Date.now(),dbl=lastTap&&now-lastTap.t<400&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<30;lastTap=dbl?null:{t:now,x:e.clientX,y:e.clientY};
   if(dbl&&country(e,q))return;
