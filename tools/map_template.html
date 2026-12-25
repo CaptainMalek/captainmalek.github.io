@@ -199,7 +199,7 @@ function place(k){const c=cur();const[x,y]=P(c.la,c.lo);$('#ac').setAttribute('t
 function fir(t){let f=FIRS[0][0];FIRS.forEach(x=>{if(t>=x[1])f=x[0]});return f}
 function update(){const c=cur();NR=nearest(T,c.la,c.lo);gpsDraw();
  $("#clk").innerHTML=`${fmt(T)}<small>${cOn?hhmm(cTO+T)+"Z":zt(T)}</small>`;
- const n=NR[0],dd=NR.find(o=>DA.has(o.a.k));const fob=CFG.xf!=null?c.r+CFG.xf:null;
+ const n=NR[0],dd=NR.find(o=>DA.has(o.a.k));const fob=CFG.xf!=null?c.r+CFG.xf+(window.mbFobAdj?window.mbFobAdj(c.r):0):null;
  $('#read').innerHTML=`<div><span>Nearest usable</span><b style="color:${col[n.a.wx]}">${esc(n.a.c)} ${Math.round(n.d)} NM</b>${esc(n.a.n)}</div>
  <div><span>Nearest D/A1/A2</span><b style="color:${col[dd.a.wx]}">${esc(dd.a.c)} ${Math.round(dd.d)} NM</b>${esc(dd.a.n)}</div>
  <div><span>${c.gps?'GPS position':'Planned position'} · FIR</span><b class="mono" style="font-size:15px">${Math.abs(c.la).toFixed(1)}${c.la>=0?'N':'S'} ${Math.abs(c.lo).toFixed(1)}${c.lo>=0?'E':'W'}</b>${fir(T)}${CFG.risk&&T>=CFG.risk[0]&&T<=CFG.risk[1]?' · <b style="display:inline;font-size:14px;color:var(--warn)">risk window</b>':''}</div>
