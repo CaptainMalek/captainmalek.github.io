@@ -123,7 +123,7 @@ details.help ul{margin:0;padding:0 16px 12px 34px}details.help li{margin:6px 0;c
 <li>Distances are estimates (±5 NM) for planning awareness, not for operational use.</li></ul></details>
 </div>
 <script src="crypto.js"></script><script>
-const C='flightmaps-v125',$=s=>document.querySelector(s);let K=null;
+const C='flightmaps-v126',$=s=>document.querySelector(s);let K=null;
 const PLANE='<svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>';
 const IDASH='<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>';const IMAP='<svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>',IDOC='<svg viewBox="0 0 24 24"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>';
 const IOFP='<svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>';
@@ -147,7 +147,11 @@ function parse(m){const p={fn:'',from:'',to:'',fc:'',tc:'',ac:'',dep:null,arr:nu
  const ac=String(m.route||'').split('·');p.ac=ac.length>1?ac.slice(1).join('·').trim():'';
  const d=String(m.date||'').match(/^(\d{4})-(\d\d)-(\d\d)/),tk=String(m.times||'').match(/takeoff\s*~?\s*(\d\d)(\d\d)\s*Z/i),ld=String(m.times||'').match(/landing\s*~?\s*(\d\d)(\d\d)\s*Z/i);
  if(d&&tk){p.dep=Date.UTC(+d[1],d[2]-1,+d[3],+tk[1],+tk[2]);if(ld){let a=Date.UTC(+d[1],d[2]-1,+d[3],+ld[1],+ld[2]);while(a<=p.dep)a+=864e5;p.arr=a}}
- if(d){p.y=+d[1];p.mo=+d[2];p.dd=+d[3]}return p}
+ if(d){p.y=+d[1];p.mo=+d[2];p.dd=+d[3]}
+ // actual takeoff / landing typed in Times & fuel replace the plan (landing = actual takeoff + planned flight time until the landing is entered)
+ if(d&&p.dep){let S={};try{S=JSON.parse(localStorage.getItem('mb_'+p.fn+'_'+d[0])||'{}')}catch(e){}const at=(v,ref)=>{const m=/^(\d\d)(\d\d)$/.exec(String(v||'').trim());if(!m)return null;let t=Date.UTC(+d[1],d[2]-1,+d[3],+m[1],+m[2]);while(t<ref-12*36e5)t+=864e5;return t};
+  const fl=p.arr?p.arr-p.dep:null,a1=at(S.to,p.dep);if(a1){p.dep=a1;p.act=1;if(fl)p.arr=a1+fl}const a2=at(S.ld,p.arr||p.dep);if(a2&&a2>p.dep){p.arr=a2;p.act=1}}
+ return p}
 
 const KP=Math.cos(32*Math.PI/180),PJ=(la,lo)=>[(lo-27)*KP*10,-la*10];
 let WLD=null;async function world(){if(WLD!==null)return WLD;try{const r=await fetch('lib/world_path.txt');WLD=r.ok?await r.text():''}catch(e){WLD=''}
