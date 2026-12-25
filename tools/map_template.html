@@ -252,7 +252,10 @@ function gpsDraw(){const gm=$('#gm'),ac=$('#ac');gm.style.display='none';if(ac)a
  const accU=Math.min(G.acc/1852/60*10,40);$('#gacc').setAttribute('cx',x);$('#gacc').setAttribute('cy',y);$('#gacc').setAttribute('r',Math.max(accU,9*k))}
 function alongTrack(la,lo){let best=null;for(const r of D.prof){const d=gc(la,lo,r.la,r.lo);if(!best||d<best.d)best={t:r.t,d}}return best}
 let gDog=null;function gpsMsg(h){const b=$('#gpsbar');b.hidden=false;b.innerHTML=h}
-function gpsFix(p){const c=p.coords;G={la:c.latitude,lo:c.longitude,alt:c.altitude,acc:c.accuracy||0,hdg:(c.heading!=null&&!isNaN(c.heading)&&c.speed>20)?c.heading:null,spd:c.speed,time:p.timestamp};
+// A Wi-Fi-only iPad (or the aircraft Wi-Fi) reports a network position: fixed on the ground station, accuracy in km. Do not use it: fall back to the clock position.
+function gpsFix(p){const c=p.coords;if((c.accuracy||0)>3000){const km=Math.round(c.accuracy/1000);gpsStop();if(!cOn)$('#clkb').click();
+  $('#gpsbar').insertAdjacentHTML('beforeend',`<br><b style="color:var(--warn)">GPS not used:</b> the iPad gave a network position (±${km} km), not a real GPS fix. On board this comes from the aircraft Wi-Fi and stays on one spot. A Wi-Fi-only iPad has no GPS receiver: use CLK, or an external Bluetooth GPS.`);return}
+ G={la:c.latitude,lo:c.longitude,alt:c.altitude,acc:c.accuracy||0,hdg:(c.heading!=null&&!isNaN(c.heading)&&c.speed>20)?c.heading:null,spd:c.speed,time:p.timestamp};
  const a=alongTrack(G.la,G.lo);T=Math.max(0,Math.min(EMAX,Math.round(a.t)));$('#eet').value=T;
  const gs=c.speed!=null?Math.round(c.speed*1.94384)+' kt':'—';
  gpsMsg(`<b>GPS position in use</b> · ${Math.abs(G.la).toFixed(2)}${G.la>=0?'N':'S'} ${Math.abs(G.lo).toFixed(2)}${G.lo>=0?'E':'W'} · ±${Math.round(G.acc)} m · GS ${gs} · fix ${new Date(G.time).toISOString().slice(11,16)}Z<br><span style="color:var(--mute)">Nearest fields and distances are from this position. Slider set to the nearest point on the planned route: EET ${fmt(T)}, ${Math.round(a.d)} NM from it.</span>`);
