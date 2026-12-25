@@ -363,7 +363,11 @@ function logBind(){const root=$('#f-log');if(!root)return;
  const b=$('#lbSave');if(b)b.onclick=()=>{const L=lbCur(),c=lbCalc(L);if(!c)return;if(!L.reg){alert('Enter the aircraft registration first.');return}if(lbSave({in:L,calc:c,flight:F.no,saved:Date.now()})){b.textContent='Saved ✓';setTimeout(fuelV,700)}else alert('Could not save on this device.')}}
 
 // ---------- NavLog ----------
-function navV(){const xf=+C.xf||0,t0=tTO(),now=Date.now(),fv=k=>ST[k]!=null&&ST[k]!==''?+ST[k]:null;
+// keep the reader's place when the NavLog redraws after an entry
+function navV(){const sc=[];for(let e=$('#vNav');e;e=e.parentElement)if(e.scrollTop)sc.push([e,e.scrollTop]);const se=document.scrollingElement,sy=se?se.scrollTop:0;
+ const inn=[...($('#vNav')||document).querySelectorAll('*')].filter(e=>e.scrollTop||e.scrollLeft).map(e=>[e.className,e.scrollTop,e.scrollLeft]);
+ navV0();sc.forEach(([e,t])=>e.scrollTop=t);inn.forEach(([c,t,l])=>{const e=c&&$('#vNav').getElementsByClassName(String(c).split(' ')[0])[0];if(e){e.scrollTop=t;e.scrollLeft=l}});if(se&&sy)se.scrollTop=sy}
+function navV0(){const xf=+C.xf||0,t0=tTO(),now=Date.now(),fv=k=>ST[k]!=null&&ST[k]!==''?+ST[k]:null;
  const pos=((C.dard&&C.dard.v&&C.dard.v.pos)||[]).map(p=>({dp:1,n:p.n,t:p.t,p:p.p}));
  const rows=NAV.map((r,i)=>Object.assign({i},r)).concat(pos).sort((a,b)=>a.t-b.t||(a.dp?1:-1));
  let nx=null;if(t0&&now>=t0)nx=NAV.findIndex(r=>t0+r.t*6e4>now);
