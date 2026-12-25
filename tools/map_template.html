@@ -133,7 +133,7 @@ const wtxt={ok:'✓ OK',warn:'⚠ caution',bad:'✗ adverse',none:'? no TAF'};
 const R=3440.065, rad=x=>x*Math.PI/180;
 const gc=(a,b,c,d)=>{const x=Math.sin(rad(c-a)/2)**2+Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(rad(d-b)/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
 const fmt=m=>{m=Math.round(m);return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};
-const zt=m=>{m=Math.round(D.TO+m)%1440;return String(Math.floor(m/60)).padStart(2,'0')+String(m%60).padStart(2,'0')+'Z'};
+const zt=m=>{m=Math.round((typeof cTO==='number'?cTO:D.TO)+m)%1440;return String(Math.floor(m/60)).padStart(2,'0')+String(m%60).padStart(2,'0')+'Z'};
 const excl=(a,t)=>a.x&&!(CFG.xw[a.c]&&(t<CFG.xw[a.c][0]||t>CFG.xw[a.c][1]));
 const DA=new Set(['D','A1','A2']);const EMAX=Math.round(D.prof[D.prof.length-1].t);$('#eet').max=EMAX;
 let view={x:0,y:-340,s:1}, sel=null, tab='near', T=0, follow=false;
@@ -279,7 +279,7 @@ let timer=null;$('#play').addEventListener('click',()=>{if(timer){clearInterval(
 let fitted=false;function fit(){const W=svg.clientWidth,H=svg.clientHeight||W*.6;if(!W)return false;const pts=D.prof.map(r=>P(r.la,r.lo));const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);view.x=(x0+x1)/2;view.y=(y0+y1)/2;view.s=Math.min(W/((x1-x0)*1.25*2.0),H/((y1-y0)*1.35*2.0),14);return true}
 let touched=false;const ro=new ResizeObserver(()=>{if(!touched&&!follow)fit();apply()});ro.observe(svg);
 // start: fit whole route; open at now if the flight is underway
-(function(){const fd=document.documentElement.dataset.fdate;if(fd){const m=(Date.now()-(Date.parse(fd+'T00:00:00Z')+D.TO*60000))/60000;if(m>0&&m<EMAX)T=Math.round(m)}$('#eet').value=T;
+(function(){const fd=document.documentElement.dataset.fdate;if(fd){let a=D.TO;try{const v=localStorage.getItem('fm_ato_'+fd+'_'+D.TO);if(v!=null&&v!==''&&!isNaN(+v)){a=+v;if(a<D.TO-720)a+=1440;cTO=+v}}catch(e){}const m=(Date.now()-(Date.parse(fd+'T00:00:00Z')+a*60000))/60000;if(m>0&&m<EMAX)T=Math.round(m)}$('#eet').value=T;
  fitted=fit()})();
 update();setTab('near');
 }

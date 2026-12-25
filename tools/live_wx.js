@@ -47,7 +47,7 @@ svg.addEventListener('pointerup',e=>{if(moved)return;const t=document.elementFro
 var SG=[],gsg=document.createElementNS(NS,'g');ga.parentNode.insertBefore(gsg,ga);
 const SGC={TS:'#d6301f',TURB:'#d98200',ICE:'#2a7de1',VA:'#8e44ad',MTW:'#5b6b7a',TC:'#b0006b',DS:'#a0662b',SS:'#a0662b',RDOACT:'#333'};
 const FDATE=Date.parse((document.documentElement.dataset.fdate||new Date().toISOString().slice(0,10))+'T00:00:00Z')/1000;
-const sgT=m=>FDATE+(D.TO+m)*60;
+const sgT=m=>FDATE+((typeof cTO==='number'?cTO:D.TO)+m)*60;
 const zs=s=>new Date(s*1000).toISOString().slice(11,16).replace(':','')+'Z';
 function sgRings(x){const c=x.coords;if(!Array.isArray(c)||!c.length)return[];return Array.isArray(c[0])?c:[c]}
 function pip(la,lo,r){let i,j,ins=false;for(i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if(((a.lat>la)!==(b.lat>la))&&(lo<(b.lon-a.lon)*(la-a.lat)/(b.lat-a.lat)+a.lon))ins=!ins}return ins}
@@ -278,7 +278,7 @@ repDraw();
 .night{fill:#00142b;fill-opacity:.13;pointer-events:none}:root[data-theme=dark] .night{fill:#000;fill-opacity:.35}
 .dpm{fill:var(--route);stroke:var(--card);vector-effect:non-scaling-stroke;stroke-width:1.2}`;document.head.appendChild(s)})();
 const DPS=(CFG.dps&&CFG.dps.length?CFG.dps:(CFG.dp?[{la:CFG.dp[0],lo:CFG.dp[1],n:CFG.dp[2],b:'',a:'',t:alongTrack(CFG.dp[0],CFG.dp[1]).t}]:[])).slice().sort((a,b)=>a.t-b.t);
-function nowMs(){return (gOn&&G)||cOn?Date.now():FDATE*1000+(D.TO+T)*60000}
+function nowMs(){return (gOn&&G)||cOn?Date.now():FDATE*1000+((typeof cTO==='number'?cTO:D.TO)+T)*60000}
 
 // ---- 1. Next decision point ----
 var gdp=document.createElementNS(NS,'g');gtf.parentNode.insertBefore(gdp,gtf);
@@ -331,7 +331,7 @@ var gnt=document.createElementNS(NS,'g');gg.parentNode.insertBefore(gnt,gg.nextS
 function ntDraw(){const s=sunSub(nowMs()),pts=[];for(let lo=-180;lo<=180;lo+=3){const la=Math.atan(-Math.cos(rad(lo-s.lon))/Math.tan(s.dec))*180/Math.PI;pts.push(P(la,lo))}
  const pole=s.dec<0?85:-85;pts.push(P(pole,180),P(pole,-180));gnt.innerHTML=`<polygon class="night" points="${pts.map(p=>p.join(',')).join(' ')}"/>`}
 function sunTimes(la,lo,dayMs){const out={};let prev=sunAlt(la,lo,dayMs)>-0.833;for(let m=5;m<=1440;m+=5){const ms=dayMs+m*60000,up=sunAlt(la,lo,ms)>-0.833;if(up!==prev){out[up?'rise':'set']=new Date(ms).toISOString().slice(11,16).replace(':','')+'Z'}prev=up}return out}
-function sunLine(a,t){const ms=FDATE*1000+(D.TO+t)*60000,day=Math.floor(ms/864e5)*864e5,st=sunTimes(a.la,a.lo,day),alt=sunAlt(a.la,a.lo,ms);
+function sunLine(a,t){const ms=FDATE*1000+((typeof cTO==='number'?cTO:D.TO)+t)*60000,day=Math.floor(ms/864e5)*864e5,st=sunTimes(a.la,a.lo,day),alt=sunAlt(a.la,a.lo,ms);
  return `${alt>0?'☀ day':alt>-6?'◐ twilight':'☾ night'} at your time there (${zt(t)}) · ${new Date(day).toISOString().slice(5,10)}: sunrise ${st.rise||'—'}, sunset ${st.set||'—'}`}
 var _sRF=renderField;renderField=function(){_sRF();const a=A[sel];if(!a)return;const t=a.c===D.wp[D.wp.length-1].n?EMAX:a.ct;$('#pane').insertAdjacentHTML('beforeend',`<div class="k" style="margin-top:10px">${sunLine(a,t)}</div>`)};
 
