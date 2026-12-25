@@ -1,4 +1,4 @@
-<script id="mbnz">(function(){var m=document.querySelector('meta[name=viewport]');if(!m){m=document.createElement('meta');m.name='viewport';document.head.appendChild(m)}m.content='width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover';["gesturestart","gesturechange","gestureend"].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault()},{passive:false})});var s=document.createElement('style');s.textContent='html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}button,a,input,select{touch-action:manipulation}';document.head.appendChild(s)})();</script>
+<script id="mbnz">(function(){var NZ='width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover',ZO='width=device-width,initial-scale=1,viewport-fit=cover';var m=document.querySelector('meta[name=viewport]');if(!m){m=document.createElement('meta');m.name='viewport';document.head.appendChild(m)}m.content=NZ;var zoomOK=function(){return document.body&&document.body.dataset.view==='brief'};["gesturestart","gesturechange","gestureend"].forEach(function(t){document.addEventListener(t,function(e){if(!zoomOK())e.preventDefault()},{passive:false})});var st=document.createElement('style');st.textContent='button,a,input,select{touch-action:manipulation}';document.head.appendChild(st);var last=null;var upd=function(){var z=zoomOK();if(z!==last){last=z;m.content=z?ZO:NZ}};document.addEventListener('DOMContentLoaded',function(){upd();new MutationObserver(upd).observe(document.body,{attributes:true,attributeFilter:['data-view']})})})();</script>
 <!-- mBrief shell: top bar, bottom tabs, Dashboard / Times & fuel / NavLog screens. Inserted into each flight page by make_map.py. -->
 <style id="mbcss">
 :root{--bg:light-dark(#f3f4ef,#0b1430);--card:light-dark(#ffffff,#0f1b3d);--card2:light-dark(#f7f7f2,#16244d);--line:light-dark(#d8dccf,#24365f);--sea:light-dark(#d9e9f2,#0a1635);--land:light-dark(#fbf8ee,#16244d);--coast:light-dark(#9fb3a8,#34497a);--ink:light-dark(#16202a,#e8ecf5);--mute:light-dark(#5d6a76,#97a3c2);--gold:light-dark(#9a7418,#e2b74a);--goldbg:light-dark(#fbf3dc,#2a2a3a)}
@@ -193,7 +193,7 @@ body[data-view=map]>#firTip:not([hidden]){display:block!important}
 <section class="mbv keep" id="vDash"></section>
 <section class="mbv keep" id="vChk"></section><section class="mbv keep" id="vFuel"></section>
 <section class="mbv keep" id="vNav"></section>
-<section class="mbv keep" id="vBrief"><div class="bt"><span id="bMsg" class="mu">Opening the briefing…</span><span class="sp"></span><button class="btn" id="bZo" aria-label="Smaller text">A−</button><button class="btn" id="bZi" aria-label="Larger text">A+</button><button class="btn" id="bPdf" hidden>Share / save PDF</button></div><iframe id="bFr" title="Briefing"></iframe></section>
+<section class="mbv keep" id="vBrief"><div class="bt"><span id="bMsg" class="mu">Opening the briefing…</span><span class="sp"></span><button class="btn" id="bPdf" hidden>Share / save PDF</button></div><iframe id="bFr" title="Briefing"></iframe></section>
 <nav id="mbTabs" class="keep">
  <button data-v="dash"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</button><button data-v="chk"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 8 1.5 1.5L12 7M8 14l1.5 1.5L12 13M14 8h3M14 14h3"/></svg>Checklist</button><button data-v="map"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Map</button><button data-v="nav"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="7" cy="6" r=".6"/></svg>NavLog</button><button data-v="fuel"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 13V9M12 2v3"/></svg>Times &amp; fuel</button><button data-v="brief"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg>Briefing</button>
 </nav>
@@ -469,21 +469,6 @@ function go(v){
 
 // ---------- Briefing (shown inside the flight page) ----------
 let bState=0,bWant='';const bFr=$('#bFr');
-let bZ=+(localStorage.getItem('mb_bz')||1);function bZoom(d){bZ=Math.min(2.5,Math.max(.6,Math.round((bZ+d)*10)/10));localStorage.setItem('mb_bz',bZ);try{bFr.contentDocument.documentElement.style.zoom=bZ}catch(e){}}
-function bPinch(){let d;try{d=bFr.contentDocument}catch(e){return}if(!d||!d.body||d._pz)return;d._pz=1;
- const sc=d.scrollingElement||d.documentElement,B=d.body;const W=d.documentElement.clientWidth;
- const S=d.createElement('div'),P=d.createElement('div');S.id='pzS';P.id='pzW';
- while(B.firstChild)P.appendChild(B.firstChild);S.appendChild(P);B.appendChild(S);
- const st=d.createElement('style');st.textContent='html{overflow:auto;touch-action:pan-x pan-y}body{margin:0!important;padding:0!important;overflow:visible!important;width:auto!important;max-width:none!important}#pzS{position:relative;overflow:hidden}#pzW{transform-origin:0 0;width:'+W+'px;box-sizing:border-box;padding:8px}';d.head.appendChild(st);
- let k=1;const fit=()=>{P.style.transform=k===1?'':'scale('+k+')';S.style.width=(W*k)+'px';S.style.height=(P.offsetHeight*k)+'px'};fit();
- new ResizeObserver(fit).observe(P);
- let k0=1,d0=0,cx=0,cy=0,sx=0,sy=0;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
- d.addEventListener('touchstart',e=>{if(e.touches.length===2){k0=k;d0=dist(e.touches);cx=(e.touches[0].clientX+e.touches[1].clientX)/2;cy=(e.touches[0].clientY+e.touches[1].clientY)/2;sx=sc.scrollLeft;sy=sc.scrollTop}},{passive:true});
- d.addEventListener('touchmove',e=>{if(e.touches.length===2&&d0){e.preventDefault();k=Math.min(5,Math.max(1,k0*dist(e.touches)/d0));fit();const r=k/k0;sc.scrollLeft=(sx+cx)*r-cx;sc.scrollTop=(sy+cy)*r-cy}},{passive:false});
- d.addEventListener('touchend',e=>{if(e.touches.length<2)d0=0},{passive:true});
- let lt=0;d.addEventListener('touchend',e=>{if(e.touches.length||e.changedTouches.length!==1)return;const n=Date.now();if(n-lt<300&&k>1){k=1;fit();lt=0}else lt=n},{passive:true});
- ['gesturestart','gesturechange'].forEach(t=>d.addEventListener(t,e=>e.preventDefault(),{passive:false}));}
-$('#bZo').onclick=()=>bZoom(-.1);$('#bZi').onclick=()=>bZoom(.1);
 function bSize(){const t=$('#mbTop').getBoundingClientRect().bottom,bb=$('#mbTabs'),bh=bb&&getComputedStyle(bb).display!=='none'?bb.offsetHeight:0,tb=$('#vBrief .bt').offsetHeight;bFr.style.height=Math.max(300,innerHeight-t-bh-tb)+'px'}
 function bJump(){if(!bWant||bState!==2)return;try{const d=bFr.contentDocument,el=d&&d.getElementById(bWant);if(el){el.scrollIntoView({block:'start'});bWant=''}}catch(e){}}
 async function briefV(sec){if(sec!=null)bWant=sec;bSize();if(bState===2){bJump();return}if(bState===1)return;bState=1;
@@ -493,7 +478,7 @@ async function briefV(sec){if(sec!=null)bWant=sec;bSize();if(bState===2){bJump()
   const k=await FM.key(),mj=await FM.getJ(R.dataset.map);if(!mj.brief)throw new Error('No briefing saved for this flight.');
   let h=await FM.open(k,(await FM.getJ(mj.brief)).body);if(h==null)throw new Error('This briefing is not unlocked for this device.');
   h=h.replace('<html','<html data-map="'+R.dataset.map+'"').replace(/<head>/i,'<head><base href="'+location.href.split('#')[0]+'"><style>.fmbar{display:none!important}body{margin-top:0}@media screen{body{font-size:11pt!important;max-width:1150px;margin:0 auto!important;padding:12px 22px 40px!important}}</style>');
-  bFr.onload=()=>{bState=2;bZoom(0);bPinch();setTimeout(bJump,80)};bFr.srcdoc=h;
+  bFr.onload=()=>{bState=2;setTimeout(bJump,80)};bFr.srcdoc=h;
   msg.textContent=(F.no?F.no+' · ':'')+'Briefing';
   if(mj.pdf){const b=$('#bPdf');b.hidden=false;b.onclick=async()=>{b.textContent='Preparing…';try{const buf=await FM.raw(k,(await FM.getJ(mj.pdf)).body);const f=new File([buf],mj.pdfname||'Briefing.pdf',{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});else window.open(URL.createObjectURL(f),'_blank')}catch(e){if(e&&e.name!=='AbortError')alert('Could not open the PDF: '+(e.message||e))}b.textContent='Share / save PDF'}}
  }catch(e){bState=0;msg.textContent=String(e.message||e)}}
